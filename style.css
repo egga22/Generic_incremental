@@ -255,6 +255,11 @@ body[data-achievement-theme="violet"] .expansion-panel { border-color: #a073e8; 
 .skill-upgrade { background: linear-gradient(110deg, #fff 0%, #59b96d 55%, #090909 100%); border-color: #28743a; color: #fff; }
 .skill-upgrade :is(h3, p, .effect) { color: #fff; text-shadow: 0 1px 3px #000; }
 .skill-upgrade button { border-color: #78b987; color: #205d31; }
+.skill-upgrade.cyan-upgrade { background: #e5fbff; border-color: #54c6d8; color: #087d91; }
+.skill-upgrade.cyan-upgrade.locked { background: #effcff; border-color: #9bdde6; }
+.skill-upgrade.cyan-upgrade :is(h3, p, .effect) { color: #087d91; text-shadow: none; }
+.skill-upgrade.cyan-upgrade button { background: #f7feff; border-color: #54c6d8; color: #087d91; }
+.skill-upgrade.cyan-upgrade button:not(:disabled):hover { background: #c9f6ff; }
 .balance.currency-skill { color: #25813a; }
 .challenge-power { color: transparent; background: linear-gradient(90deg, #090909 0%, #ed19bd 38%, #ff3434 52%, #ffcc32 65%, #3bdb66 76%, #39aaff 88%, #9a55ff 100%); background-clip: text; -webkit-text-fill-color: transparent; font-weight: 700; }
 .gen-time-panel { border-color: #317b47; background: linear-gradient(90deg, #fff, #cef2d3); }
