@@ -201,6 +201,11 @@ body.dark-screen .fish-upgrade :is(h3, p, .effect) { color: #d1ecff; }
   border-color: #913b30;
   color: #fff;
 }
+#fishing-pond[data-gold-bite] #fishing-action {
+  background: #b7791f;
+  border-color: #d69e2e;
+  color: #fff;
+}
 #garbage-form {
   display: grid;
   gap: 8px;

@@ -6,6 +6,7 @@ const BASE_MAX_UPGRADE_LEVEL = 1000;
 const FISHING_COST = 100;
 const FISHING_REEL_WINDOW = 1600;
 const RED_FISH_REEL_WINDOW = 850;
+const GOLD_FISH_REEL_WINDOW = 650;
 const DARK_MATTER_2_MAX = 20;
 const GARBAGE_COST = '1e900';
 const MAINLINE_SOFT_CAP = '1e1000';
@@ -25,7 +26,8 @@ const gt = (a, b) => D(a).gt(b);
 const gte = (a, b) => D(a).gte(b);
 const plus = (a, b) => D(a).plus(b);
 const minus = (a, b) => D(a).minus(b);
-const initialState = { balance: 0, runEarned: 0, lifetime: 0, printer: false, press: false, multiplierLevel: 0, incomeLevel: 0, powerLevel: 0, clickLevel: 0, logLevel: 0, exponentLevel: 0, exponentCapLevel: 0, capLevel: 0, tokens: 0, totalPrestiges: 0, tokenResetCount: 0, tokenMultiplierLevel: 0, discountLevel: 0, tokenBoostLevel: 0, expansionUnlocked: false, maxBuyUnlocked: false, maxBuyActive: false, tokenCreditLevel: 0, tokenDiscountLevel: 0, credits: 0, totalCreditPrestiges: 0, data: 0, totalDataPrestiges: 0, dataLore: Array(5).fill(false), gainZeroBought: false, gainZeroActive: false, priceOrigins: {}, creditEngine: false, creditExponentLevel: 0, heavyMint: false, cubeUnlocked: false, cubeLevel: 0, cubeClicks: 0, cubeTarget: 'points', freeRunUpgrades: false, passiveTokens: false, alphaUnlocked: false, alpha: 0, alphaGainPurchases: 0, alphaBoostLevel: 0, alphaCapLevel: 0, alphaNeutralBought: false, alphaGeneratorBought: false, alphaButtonNamesBought: false, alphaWobbleBought: false, alphaPowerOneBought: false, alphaBouncyBallBought: false, fishingUnlocked: false, fishPoints: 0, fishGainLevel: 0, redFishLevel: 0, fishAlphaLevel: 0, garbageUnlocked: false, darkMatterUnlocked: false, darkMatter: 0, darkMatter1Bought: false, darkMatter2Bought: false, darkMatter2Level: 0, darkMatter3Bought: false, darkMatter4Bought: false, darkMatter5Bought: false, darkMatterCoinBoost: 1, darkMatterFlipTimer: 0, darkMatterFlipDuration: 1, pyramidUnlocked: false, activeChallenge: '', challengeEndsAt: 0, completedChallenges: [], creditChallengeBoost: false, automationsUnlocked: false, automationBought: Array(12).fill(false), automationActive: Array(12).fill(false), ascendance: 0, totalAscendances: 0, ascCurrencyBoost: false, ascCreditExponent: false, ascCubePowerLevel: 0, ascCubeAutoclicker: false, ascCubeAscendance: false, ascCubeAlpha: false, ascPointDiscountLevel: 0, ascTotalLevelBoost: false, ascAllCurrencyLevel: 0, ascMainlinePowerLevel: 0, scaryModeLevel: 0, scaryModeActive: true, spark: 0, sparkPrestiges: 0, sparkUpgrade1Level: 0, sparkUpgrade2Level: 0, sparkUpgrade3Level: 0, pointUpgrade16Bought: false, pointUpgrade17Bought: false, pointUpgrade18Bought: false, pointUpgrade19Bought: false, pointUpgrade20Bought: false, pointUpgrade21Bought: false, pointUpgrade22Level: 0, pointUpgrade23Level: 0, cyan13Bought: false, cyan14Level: 0, cyan15Bought: false, cyanSquareCounts: [0, 0, 0] };
+const initialState = { balance: 0, runEarned: 0, lifetime: 0, printer: false, press: false, multiplierLevel: 0, incomeLevel: 0, powerLevel: 0, clickLevel: 0, logLevel: 0, exponentLevel: 0, exponentCapLevel: 0, capLevel: 0, tokens: 0, totalPrestiges: 0, tokenResetCount: 0, tokenMultiplierLevel: 0, discountLevel: 0, tokenBoostLevel: 0, expansionUnlocked: false, maxBuyUnlocked: false, maxBuyActive: false, tokenCreditLevel: 0, tokenDiscountLevel: 0, credits: 0, totalCreditPrestiges: 0, data: 0, totalDataPrestiges: 0, dataLore: Array(5).fill(false), gainZeroBought: false, gainZeroActive: false, priceOrigins: {}, creditEngine: false, creditExponentLevel: 0, heavyMint: false, cubeUnlocked: false, cubeLevel: 0, cubeClicks: 0, cubeTarget: 'points', freeRunUpgrades: false, passiveTokens: false, alphaUnlocked: false, alpha: 0, alphaGainPurchases: 0, alphaBoostLevel: 0, alphaCapLevel: 0, alphaNeutralBought: false, alphaGeneratorBought: false, alphaButtonNamesBought: false, alphaWobbleBought: false, alphaPowerOneBought: false, alphaBouncyBallBought: false, fishingUnlocked: false, fishPoints: 0, fishGainLevel: 0, redFishLevel: 0, fishAlphaLevel: 0,
+fishTimingLevel: 0, fishGoldenLevel: 0, fishSchoolLevel: 0, garbageUnlocked: false, darkMatterUnlocked: false, darkMatter: 0, darkMatter1Bought: false, darkMatter2Bought: false, darkMatter2Level: 0, darkMatter3Bought: false, darkMatter4Bought: false, darkMatter5Bought: false, darkMatterCoinBoost: 1, darkMatterFlipTimer: 0, darkMatterFlipDuration: 1, pyramidUnlocked: false, activeChallenge: '', challengeEndsAt: 0, completedChallenges: [], creditChallengeBoost: false, automationsUnlocked: false, automationBought: Array(12).fill(false), automationActive: Array(12).fill(false), ascendance: 0, totalAscendances: 0, ascCurrencyBoost: false, ascCreditExponent: false, ascCubePowerLevel: 0, ascCubeAutoclicker: false, ascCubeAscendance: false, ascCubeAlpha: false, ascPointDiscountLevel: 0, ascTotalLevelBoost: false, ascAllCurrencyLevel: 0, ascMainlinePowerLevel: 0, scaryModeLevel: 0, scaryModeActive: true, spark: 0, sparkPrestiges: 0, sparkUpgrade1Level: 0, sparkUpgrade2Level: 0, sparkUpgrade3Level: 0, pointUpgrade16Bought: false, pointUpgrade17Bought: false, pointUpgrade18Bought: false, pointUpgrade19Bought: false, pointUpgrade20Bought: false, pointUpgrade21Bought: false, pointUpgrade22Level: 0, pointUpgrade23Level: 0, cyan13Bought: false, cyan14Level: 0, cyan15Bought: false, cyanSquareCounts: [0, 0, 0] };
 Object.assign(initialState, {
   darkMatter5Level: 0,
   alphaButtonNamesActive: true, alphaWobbleActive: true,
@@ -111,6 +113,14 @@ state.alphaButtonNamesBought = typeof savedState.alphaButtonNamesBought === 'boo
 state.alphaWobbleBought = typeof savedState.alphaWobbleBought === 'boolean' ? savedState.alphaWobbleBought : false;
 state.alphaPowerOneBought = typeof savedState.alphaPowerOneBought === 'boolean' ? savedState.alphaPowerOneBought : false;
 state.alphaBouncyBallBought = typeof savedState.alphaBouncyBallBought === 'boolean' ? savedState.alphaBouncyBallBought : false;
+state.fishGainLevel = Number.isInteger(savedState.fishGainLevel) ? Math.max(0, Math.min(2, savedState.fishGainLevel)) : 0;
+state.redFishLevel = Number.isInteger(savedState.redFishLevel) ? Math.max(0, Math.min(1, savedState.redFishLevel)) : 0;
+state.fishAlphaLevel = Number.isInteger(savedState.fishAlphaLevel) ? Math.max(0, Math.min(1, savedState.fishAlphaLevel)) : 0;
+state.fishTimingLevel = Number.isInteger(savedState.fishTimingLevel) ? Math.max(0, Math.min(5, savedState.fishTimingLevel)) : 0;
+state.fishGoldenLevel = Number.isInteger(savedState.fishGoldenLevel) ? Math.max(0, Math.min(5, savedState.fishGoldenLevel)) : 0;
+state.fishSchoolLevel = Number.isInteger(savedState.fishSchoolLevel) ? Math.max(0, Math.min(10, savedState.fishSchoolLevel)) : 0;
+if (!state.redFishLevel) state.fishGoldenLevel = 0;
+if (state.fishGainLevel < 2) state.fishSchoolLevel = 0;
 state.alphaMazeUnlocked = typeof savedState.alphaMazeUnlocked === 'boolean' ? savedState.alphaMazeUnlocked : false;
 state.alphaMazeUpgrades = Array.from({ length: 12 }, (_, i) => Boolean(savedState.alphaMazeUpgrades?.[i]));
 state.alphaMazeX = Number.isInteger(savedState.alphaMazeX) && savedState.alphaMazeX >= 0 && savedState.alphaMazeX < 31 ? savedState.alphaMazeX : 1;
@@ -174,6 +184,7 @@ const alphaBallTrails = [];
 let alphaBallTrailElapsed = 0;
 let fishingBiteAt = null;
 let fishingRedFish = false;
+let fishingGoldFish = false;
 let fishingResult = 'Ready to cast.';
 
 function loadState() {
@@ -1422,7 +1433,10 @@ const levelUpgrades = {
   alpha: {
     'fish-1': { key: 'fishGainLevel', max: () => 2, cost: level => D(5 * (level + 1)), ready: () => state.fishingUnlocked, message: 'Fish Point gain increased' },
     'fish-2': { key: 'redFishLevel', max: () => 1, cost: () => D(10), ready: () => state.fishingUnlocked, message: 'Red Fish added to the pond' },
-    'fish-3': { key: 'fishAlphaLevel', max: () => 1, cost: () => D(25), ready: () => state.fishingUnlocked, message: 'Fish Points now boost Alpha gain' }
+    'fish-3': { key: 'fishAlphaLevel', max: () => 1, cost: () => D(25), ready: () => state.fishingUnlocked, message: 'Fish Points now boost Alpha gain' },
+    'fish-4': { key: 'fishTimingLevel', max: () => 5, cost: level => D(50 * 1.5 ** level), ready: () => state.fishingUnlocked, message: 'The fishing reel window was extended' },
+    'fish-5': { key: 'fishGoldenLevel', max: () => 5, cost: level => D(75 * 1.6 ** level), ready: () => state.redFishLevel > 0, message: 'Golden Fish added to the pond' },
+    'fish-6': { key: 'fishSchoolLevel', max: () => 10, cost: level => D(40 * 1.35 ** level), ready: () => state.fishGainLevel >= 2, message: 'School bonus increased' }
   },
   ascendance: {
     'asc-3': { key: 'ascCubePowerLevel', max: () => 5, cost: () => D(10), ready: () => state.ascCurrencyBoost && state.cubeUnlocked, message: 'Cube click power doubled' },
@@ -1486,6 +1500,7 @@ function unbuyUpgrade(id) {
     }
     state[upgrade.key] -= 1;
     if (id === 'exponent-cap') clampUpgradeLevels();
+    if (id === 'fish-1' || id === 'fish-2') clampUpgradeLevels();
     toast(`${document.querySelector(`#upgrade-${id}`)?.querySelector('h3')?.textContent || 'Upgrade'} unbought`);
     return true;
   }
@@ -1533,6 +1548,8 @@ function clampUpgradeLevels() {
       if (state.priceOrigins[key] > limit) state.priceOrigins[key] = limit;
     }
   }
+  if (!state.redFishLevel) state.fishGoldenLevel = 0;
+  if (state.fishGainLevel < 2) state.fishSchoolLevel = 0;
   state.darkMatter2Level = Math.min(state.darkMatter2Level, DARK_MATTER_2_MAX);
   const excessTrialLevels = state.cyan14Level - 2;
   if (excessTrialLevels > 0) {
@@ -1639,7 +1656,10 @@ function renderTheme() {
 function fishingPhase(now) {
   if (fishingBiteAt === null) return 'idle';
   if (now < fishingBiteAt) return 'waiting';
-  const reelWindow = fishingRedFish ? RED_FISH_REEL_WINDOW : FISHING_REEL_WINDOW;
+  const reelWindow = (fishingGoldFish
+    ? GOLD_FISH_REEL_WINDOW
+    : fishingRedFish ? RED_FISH_REEL_WINDOW : FISHING_REEL_WINDOW)
+    + state.fishTimingLevel * 400;
   if (now < fishingBiteAt + reelWindow) return 'bite';
   return 'escaped';
 }
@@ -1656,6 +1676,11 @@ function renderFishing() {
 
   document.querySelector('#fish-gain-level').textContent = state.fishGainLevel;
   document.querySelector('#fish-alpha-multiplier').textContent = fmt(fishAlphaMultiplier());
+  document.querySelector('#fish-timing-level').textContent = state.fishTimingLevel;
+  document.querySelector('#fish-golden-level').textContent = state.fishGoldenLevel;
+  document.querySelector('#fish-golden-chance').textContent = state.fishGoldenLevel * 10;
+  document.querySelector('#fish-school-level').textContent = state.fishSchoolLevel;
+  document.querySelector('#fish-school-bonus').textContent = (1 + state.fishSchoolLevel * 0.25).toFixed(2);
 
   if (state.gainZeroActive) fishingBiteAt = null;
   let phase = fishingPhase(performance.now());
@@ -1667,11 +1692,13 @@ function renderFishing() {
   const status = document.querySelector('#fishing-status');
   const message = state.gainZeroActive ? 'Fishing is paused during Null gain.'
     : phase === 'waiting' ? 'Waiting for a bite…'
-    : phase === 'bite' ? (fishingRedFish ? 'Red Fish! Reel in now!' : 'Bite! Reel in now!')
+    : phase === 'bite' ? (fishingGoldFish ? 'Golden Fish! Reel in now!'
+      : fishingRedFish ? 'Red Fish! Reel in now!' : 'Bite! Reel in now!')
     : fishingResult;
   if (status.textContent !== message) status.textContent = message;
   pond.toggleAttribute('data-bite', phase === 'bite');
   pond.toggleAttribute('data-red-bite', phase === 'bite' && fishingRedFish);
+  pond.toggleAttribute('data-gold-bite', phase === 'bite' && fishingGoldFish);
   const action = document.querySelector('#fishing-action');
   action.disabled = state.gainZeroActive;
   const label = phase === 'idle' ? 'Cast line' : 'Reel in';
@@ -2593,6 +2620,9 @@ document.querySelector('#fishing-action').addEventListener('click', () => {
   if (phase === 'idle') {
     fishingBiteAt = now + 1500 + Math.random() * 2000;
     fishingRedFish = Boolean(state.redFishLevel) && Math.random() < 0.2;
+    const goldChance = state.redFishLevel ? state.fishGoldenLevel * 0.1 : 0;
+    fishingGoldFish = goldChance > 0 && Math.random() < goldChance;
+    if (fishingGoldFish) fishingRedFish = false;
   } else {
     fishingBiteAt = null;
     if (phase === 'bite') {
@@ -2601,9 +2631,12 @@ document.querySelector('#fishing-action').addEventListener('click', () => {
         state.kirbyCatches += 1;
         if (state.kirbyCatches >= (Date.now() < state.kirbyBurstUntil ? 3 : 5)) { extra = 1; state.kirbyCatches = 0; }
       }
-      const reward = (1 + extra) * (1 + state.fishGainLevel) * (fishingRedFish ? 1.5 : 1);
+      const reward = (1 + extra)
+        * (1 + state.fishGainLevel)
+        * (1 + state.fishSchoolLevel * 0.25)
+        * (fishingGoldFish ? 5 : fishingRedFish ? 1.5 : 1);
       state.fishPoints = plus(state.fishPoints, reward);
-      fishingResult = `${fishingRedFish ? 'Red Fish' : 'Fish'} caught! +${fmt(reward)} 🐟`;
+      fishingResult = `${fishingGoldFish ? 'Golden Fish' : fishingRedFish ? 'Red Fish' : 'Fish'} caught! +${fmt(reward)} 🐟`;
       save();
     } else {
       fishingResult = phase === 'waiting' ? 'Too early. The fish got away.' : 'Too late. The fish got away.';
@@ -3677,6 +3710,11 @@ function isValidSave(snapshot) {
     if (key === 'skillFuelCooldown') return Number.isFinite(value) && value >= 0 && value <= 180;
     if (key === 'epsilonOctahedrons') return Array.isArray(value) && value.length <= 3 && value.every(n => Number.isInteger(n) && n >= 1 && n <= 9);
     if (key === 'epsilonOctahedronTimer') return Number.isFinite(value) && value >= 0 && value < 5;
+    if (key === 'fishGainLevel') return Number.isInteger(value) && value >= 0 && value <= 2;
+    if (key === 'redFishLevel' || key === 'fishAlphaLevel') return Number.isInteger(value) && value >= 0 && value <= 1;
+    if (key === 'fishTimingLevel') return Number.isInteger(value) && value >= 0 && value <= 5;
+    if (key === 'fishGoldenLevel') return Number.isInteger(value) && value >= 0 && value <= 5 && (!value || snapshot.redFishLevel > 0);
+    if (key === 'fishSchoolLevel') return Number.isInteger(value) && value >= 0 && value <= 10 && (!value || snapshot.fishGainLevel >= 2);
     if (key === 'alphaMazeUpgrades') return Array.isArray(value) && value.length === 12 && value.every(item => typeof item === 'boolean');
     if (key === 'alphaMazeX' || key === 'alphaMazeY') return Number.isInteger(value) && value >= 0 && value < 31;
     if (key === 'alphaMazeSeen') return Array.isArray(value) && value.length <= 961 && value.every(item => Number.isInteger(item) && item >= 0 && item < 961);
