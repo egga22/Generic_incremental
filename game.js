@@ -2037,7 +2037,7 @@ function render() {
   maxBuyUnlock.disabled = !state.expansionUnlocked || state.maxBuyUnlocked || lt(state.tokens, maxBuyCost());
   maxBuyUnlock.textContent = state.maxBuyUnlocked ? 'Unlocked' : `${fmt(maxBuyCost())} tokens`;
   const maxBuyToggle = document.querySelector('#max-buy-toggle');
-  maxBuyToggle.hidden = !state.maxBuyUnlocked || !['run', 'token', 'credit', 'spark', 'ascendance'].includes(activeTab);
+  maxBuyToggle.hidden = !state.maxBuyUnlocked || !['run', 'token', 'credit', 'spark', 'ascendance', 'alpha'].includes(activeTab);
   maxBuyToggle.setAttribute('aria-pressed', String(state.maxBuyActive));
   const challengeBoost = document.querySelector('#buy-credit-challenge-boost');
   challengeBoost.disabled = !state.pyramidUnlocked || state.creditChallengeBoost || lt(state.credits, 1e7);
