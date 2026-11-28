@@ -9,8 +9,8 @@ const RED_FISH_REEL_WINDOW = 850;
 const DARK_MATTER_2_MAX = 20;
 const GARBAGE_COST = '1e900';
 const MAINLINE_SOFT_CAP = '1e1000';
-const SKILL_UPGRADE_MAX = [1, 20, 50, 99, 20, 1, 30, 1, 3, 8, 1, 30, 1, 1, 1, 1, 1, 1, 1, 1];
-const SKILL_UPGRADE_LOAD_MAX = [1, 160, 50, 99, 110, 1, 30, 1, 3, 8, 1, 30, 1, 1, 1, 1, 1, 1, 1, 1];
+const SKILL_UPGRADE_MAX = [1, 20, 50, 99, 20, 1, 30, 1, 3, 8, 1, 30, 1, 1, 1, 1, 1, 1, 1, 1, 20, 5, 60, 1];
+const SKILL_UPGRADE_LOAD_MAX = [1, 160, 50, 99, 110, 1, 30, 1, 3, 8, 1, 30, 1, 1, 1, 1, 1, 1, 1, 1, 20, 5, 60, 1];
 const MAINLINE_CURRENCIES = {
   points: 'balance', tokens: 'tokens', credits: 'credits', data: 'data', spark: 'spark', ascendance: 'ascendance'
 };
@@ -63,7 +63,7 @@ Object.assign(initialState, {
   sparkCharge: 0, sparkBurstUntil: 0, sparkBurstPower: 1,
   automationPresets: ['off', 'off'], automationSeconds: [30, 60],
   automationReserve: [10, 10], automationLastReset: [0, 0],
-  skillUnlocked: false, totalSkillPrestiges: 0, skillUpgradeLevels: Array(20).fill(0),
+  skillUnlocked: false, totalSkillPrestiges: 0, skillUpgradeLevels: Array(24).fill(0),
   skill: 0, challengePower: 0, genTime: 0, skillFuelRemaining: 0, skillFuelCooldown: 0
 });
 const NPCS = [
@@ -144,13 +144,13 @@ state.epsilonOctahedronTimer = Number.isFinite(savedState.epsilonOctahedronTimer
 state.sectionOctahedrons = Array.isArray(savedState.sectionOctahedrons) && savedState.sectionOctahedrons.length <= 30 && savedState.sectionOctahedrons.every(id => typeof id === 'string' && /^upgrade-[a-z0-9-]{1,80}$/.test(id)) ? savedState.sectionOctahedrons : [];
 state.sectionOctahedronTimer = Number.isFinite(savedState.sectionOctahedronTimer) && savedState.sectionOctahedronTimer >= 0 && savedState.sectionOctahedronTimer < 5 ? savedState.sectionOctahedronTimer : 0;
 state.priceOrigins ||= {};
-state.skillUpgradeLevels = Array.from({ length: 20 }, (_, i) => Math.max(0, Math.min(SKILL_UPGRADE_LOAD_MAX[i], Math.floor(Number(savedState.skillUpgradeLevels?.[i]) || 0))));
+state.skillUpgradeLevels = Array.from({ length: 24 }, (_, i) => Math.max(0, Math.min(SKILL_UPGRADE_LOAD_MAX[i], Math.floor(Number(savedState.skillUpgradeLevels?.[i]) || 0))));
 state.skillUpgradeLevels[1] = Math.min(state.skillUpgradeLevels[1], 20 + state.skillUpgradeLevels[4] * 2);
 state.skillUpgradeLevels[4] = Math.min(state.skillUpgradeLevels[4], 20 + state.skillUpgradeLevels[11] * 3);
 state.challengePower = D(state.skillUpgradeLevels.filter(level => level > 0).length);
 state.genTime = Number.isFinite(savedState.genTime) && savedState.genTime >= 0 ? savedState.genTime : 0;
 state.skillFuelRemaining = state.skillUpgradeLevels[12] > 0 && Number.isFinite(savedState.skillFuelRemaining) && savedState.skillFuelRemaining >= 0
-  ? Math.min(savedState.skillFuelRemaining, state.skillUpgradeLevels[17] > 0 ? 15 : 10) : 0;
+  ? Math.min(savedState.skillFuelRemaining, skillFuelDuration()) : 0;
 state.skillFuelCooldown = Number.isFinite(savedState.skillFuelCooldown) && savedState.skillFuelCooldown >= 0 ? Math.min(savedState.skillFuelCooldown, 180) : 0;
 if (!validExpedition(state.expedition) || (state.activeChallenge === 'expedition') !== Boolean(state.expedition)) {
   state.expedition = null;
@@ -230,11 +230,11 @@ function epsilonGainRate() {
     .times(D(2.5).pow(state.epsilonUpgrade8Level));
 }
 function skillUpgradeCost(index, level = state.skillUpgradeLevels[index - 1]) {
-  const baseCost = [0, 0, .1, .5, 5, 1, 15, 30, 0, 0, 0, 40, 100, 1000, 1000, 0, 5000, 20000, 100000, 500000, 2000000][index];
+  const baseCost = [0, 0, .1, .5, 5, 1, 15, 30, 0, 0, 0, 40, 100, 1000, 1000, 0, 5000, 20000, 100000, 500000, 2000000, 0, 100000, 0, 200000][index];
   return D(baseCost).times(D(2).pow(level));
 }
 function skillGenTimeCost(index, level = state.skillUpgradeLevels[index - 1]) {
-  const costs = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 180, 330, 0, 0, 0, 3600, 3600, 10800, 36000, 86400, 259200];
+  const costs = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 180, 330, 0, 0, 0, 3600, 3600, 10800, 36000, 86400, 259200, 86400, 0, 3600, 0];
   return index === 10 ? D(costs[index]).times(D(2).pow(level)) : D(costs[index] || 0);
 }
 function skillUpgradeMax(index) {
@@ -244,7 +244,7 @@ function skillUpgradeMax(index) {
 }
 function skillUpgradeReady(index) {
   if (index === 1) return true;
-  const prerequisite = { 2: 1, 3: 2, 4: 3, 5: 3, 6: 4, 7: 6, 8: 7, 9: 8, 10: 8, 11: 10, 12: 11, 13: 12, 14: 13, 15: 14, 16: 15, 17: 16, 18: 17, 19: 18, 20: 19 }[index];
+  const prerequisite = { 2: 1, 3: 2, 4: 3, 5: 3, 6: 4, 7: 6, 8: 7, 9: 8, 10: 8, 11: 10, 12: 11, 13: 12, 14: 13, 15: 14, 16: 15, 17: 16, 18: 17, 19: 18, 20: 19, 21: 18, 22: 19, 23: 21, 24: 22 }[index];
   return state.skillUpgradeLevels[prerequisite - 1] > 0;
 }
 function skillUpgradeEffect(index) {
@@ -268,6 +268,10 @@ function skillUpgradeEffect(index) {
   if (index === 18) return 'Fuel lasts 15 seconds instead of 10';
   if (index === 19) return 'Skill gain: ×2';
   if (index === 20) return 'Fuel multiplies Skill and GenTime gain by ×10';
+  if (index === 21) return `Fuel duration: ${skillFuelDuration()} seconds`;
+  if (index === 22) return `Skill gain: ×${D(2).pow(state.skillUpgradeLevels[21]).toString()}`;
+  if (index === 23) return `Fuel cooldown: ${Math.max(1, 180 - state.skillUpgradeLevels[22])} seconds`;
+  if (index === 24) return `Base Skill rate: +${state.challengePower.times(1.5 * state.skillUpgradeLevels[23])} Skill/sec before debuff`;
   return '';
 }
 let smallDodecahedronHovered = false;
@@ -281,11 +285,13 @@ function formatGenTime(seconds) {
 }
 function skillGainRate(fuelActive = false) {
   const levels = state.skillUpgradeLevels;
-  const baseRate = D(Number(levels[0] > 0) + levels[1] * .5 + D(state.challengePower).toNumber() * levels[2] + levels[6] * 5 + (levels[13] > 0 ? 25 : 0) + (levels[15] > 0 ? 25 : 0));
+  const baseRate = D(Number(levels[0] > 0) + levels[1] * .5 + D(state.challengePower).toNumber() * levels[2] + levels[6] * 5 + (levels[13] > 0 ? 25 : 0) + (levels[15] > 0 ? 25 : 0))
+    .plus(state.challengePower.times(1.5 * levels[23]));
   const debuff = .01 * (1 + levels[3]);
   const dodecahedron = levels[5] > 0 && smallDodecahedronHovered ? 2 : 1;
   return baseRate.times(debuff).times(D(1.2).pow(levels[8])).times(dodecahedron)
-    .times(levels[18] > 0 ? 2 : 1).times(fuelActive && levels[12] > 0 ? (levels[19] > 0 ? 10 : 5) : 1);
+    .times(levels[18] > 0 ? 2 : 1).times(D(2).pow(levels[21]))
+    .times(fuelActive && levels[12] > 0 ? (levels[19] > 0 ? 10 : 5) : 1);
 }
 function genTimeGainRate(fuelActive = false) {
   const levels = state.skillUpgradeLevels;
@@ -296,11 +302,11 @@ function genTimeGainRate(fuelActive = false) {
   return speed.times(dodecahedron).times(dpMultiplier).times(levels[16] > 0 ? 2 : 1)
     .times(fuelActive && levels[12] > 0 ? (levels[19] > 0 ? 10 : 5) : 1);
 }
-function skillFuelDuration() { return state.skillUpgradeLevels[17] > 0 ? 15 : 10; }
+function skillFuelDuration() { return (state.skillUpgradeLevels[17] > 0 ? 15 : 10) + state.skillUpgradeLevels[20]; }
 function startSkillFuel() {
   if (!state.skillUpgradeLevels[12] || state.skillFuelRemaining > 0 || state.skillFuelCooldown > 0) return;
   state.skillFuelRemaining = skillFuelDuration();
-  state.skillFuelCooldown = 180;
+  state.skillFuelCooldown = Math.max(1, 180 - state.skillUpgradeLevels[22]);
   toast('Fuel activated');
   render(); save();
 }
@@ -315,7 +321,7 @@ function tickSkill(elapsed) {
   state.skillFuelCooldown = Math.max(0, state.skillFuelCooldown - elapsed);
 }
 function buySkillUpgrade(index) {
-  if (!Number.isInteger(index) || index < 1 || index > 20 || !state.skillUnlocked || !skillUpgradeReady(index) || state.skillUpgradeLevels[index - 1] >= skillUpgradeMax(index)) return;
+  if (!Number.isInteger(index) || index < 1 || index > 24 || !state.skillUnlocked || !skillUpgradeReady(index) || state.skillUpgradeLevels[index - 1] >= skillUpgradeMax(index)) return;
   const cost = skillUpgradeCost(index);
   const timeCost = skillGenTimeCost(index);
   if (lt(state.skill, cost) || lt(state.genTime, timeCost)) return;
@@ -2029,7 +2035,7 @@ function render() {
   const dodecahedron = document.querySelector('#small-dodecahedron');
   dodecahedron.hidden = state.skillUpgradeLevels[5] === 0;
   dodecahedron.classList.toggle('hovered', smallDodecahedronHovered);
-  for (let index = 1; index <= 20; index += 1) {
+  for (let index = 1; index <= 24; index += 1) {
     const level = state.skillUpgradeLevels[index - 1];
     const max = skillUpgradeMax(index);
     const cost = skillUpgradeCost(index);
@@ -2692,7 +2698,11 @@ function installSkillInterface() {
     ['Stopwatch overdrive', 'Double GenTime gain.', '1'],
     ['Extended fuel tank', 'Increase Fuel duration to 15 seconds.', '1'],
     ['Skill harmonics', 'Double Skill gain.', '1'],
-    ['Premium fuel', 'Increase Fuel to 10× Skill and GenTime gain.', '1']
+    ['Premium fuel', 'Increase Fuel to 10× Skill and GenTime gain.', '1'],
+    ['Fuel capacity', 'Increase Fuel duration by 1 second per level. Requires 18S.', '20'],
+    ['Skill harmonics II', 'Double Skill gain per level. Requires 19S.', '5'],
+    ['Fuel efficiency', 'Reduce Fuel cooldown by 1 second per level, up to 60 seconds. Requires 21S.', '60'],
+    ['Difficulty output', 'Add 1.5× DP Skill per second. Requires 22S.', '1']
   ];
   const skillPanel = document.createElement('section');
   skillPanel.id = 'skill-upgrades'; skillPanel.hidden = true;
@@ -3618,7 +3628,7 @@ function isValidSave(snapshot) {
     }
     if (key === 'skillUpgradeLevels') {
       const legacyMax = [1, 10, 2, 10, 10, 10, 10, 10, 10, 10];
-      if (!Array.isArray(value) || ![10, 12, 20].includes(value.length)) return false;
+      if (!Array.isArray(value) || ![10, 12, 20, 24].includes(value.length)) return false;
       const maxLevels = value.length === 10 ? legacyMax : SKILL_UPGRADE_MAX;
       return value.every((level, index) => Number.isSafeInteger(level) && level >= 0
         && level <= (value.length !== 10 && index === 2 ? Number.MAX_SAFE_INTEGER : maxLevels[index]))
@@ -3627,7 +3637,7 @@ function isValidSave(snapshot) {
     if (key === 'totalSkillPrestiges') return Number.isSafeInteger(value) && value >= 0;
     if (key === 'skillUnlocked') return typeof value === 'boolean';
     if (key === 'genTime') return Number.isFinite(value) && value >= 0;
-    if (key === 'skillFuelRemaining') return Number.isFinite(value) && value >= 0 && value <= 15;
+    if (key === 'skillFuelRemaining') return Number.isFinite(value) && value >= 0 && value <= 35;
     if (key === 'skillFuelCooldown') return Number.isFinite(value) && value >= 0 && value <= 180;
     if (key === 'epsilonOctahedrons') return Array.isArray(value) && value.length <= 3 && value.every(n => Number.isInteger(n) && n >= 1 && n <= 9);
     if (key === 'epsilonOctahedronTimer') return Number.isFinite(value) && value >= 0 && value < 5;
