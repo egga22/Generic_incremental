@@ -14,7 +14,7 @@ let source = fs.readFileSync('game.js','utf8').replace("import Decimal from './b
 source += `
 globalThis.testAPI = {get state(){return state}, D, rate, saleGain, applyCurrencyGain, applyAlphaGain, epsilonGainRate, darkMatterRate, tickEpsilon, ascendanceGain, highPointUpgradeCost, highPointUpgradeReady, updateSectionOctahedrons, updateAlphaBouncyBall, ballPointGain, registerAlphaBallBounce, tickAlphaBallPoison, kirbyBonus, feedKirby, tokenReward, creditMultiplier, challengeExponent, challengeDuration, challengeGainMultiplier, resetAscendanceRun, resetCreditRun, runAutomations, runPresetResets, presetAllowsPurchase, isValidSave, serializeState, render, checkAchievements, recordFortuneRitual, spinFortune, bankFortune, fortuneUsed, fortuneCapacity, fortuneSegments, clearFortuneChain, updateFortuneProgress, unbuyUpgrade, refundUpgradeRows};`;
 vm.runInContext(source, context);
-vm.runInContext('Object.assign(testAPI, { skillGainRate, genTimeGainRate, skillUpgradeCost, skillGenTimeCost, skillUpgradeMax, skillCyanUpgradeCost, skillUpgradeReady, buySkillUpgrade, startSkillFuel, tickSkill, creditPrestigeReward, performSkillPrestige });', context);
+vm.runInContext('Object.assign(testAPI, { formatGenTime, skillGainRate, genTimeGainRate, skillUpgradeCost, skillGenTimeCost, skillUpgradeMax, skillCyanUpgradeCost, skillUpgradeReady, buySkillUpgrade, startSkillFuel, tickSkill, creditPrestigeReward, performSkillPrestige });', context);
 const a = context.testAPI, s = a.state, doc = dom.window.document;
 assert(a.isValidSave(JSON.parse(a.serializeState())), 'fresh save round trip');
 assert(a.isValidSave({balance:0,runEarned:0}), 'old save accepted');
@@ -1073,6 +1073,11 @@ assert(skillState.challengePower.eq(8), '8S first level awards 1 DP');
 assert(!doc.getElementById('gen-time-panel').hidden, '8S unlocks the Generic Stopwatch');
 a.tickSkill(10); assert.equal(skillState.genTime, 10, 'stopwatch gains one GenTime per second'); a.render();
 assert(doc.getElementById('gen-time').textContent.includes('10s'), 'GenTime is displayed in days, hours, minutes, and seconds');
+assert.equal(a.formatGenTime(356 * 86400), '356d 0h 0m 0s', 'durations below a year stay in days');
+assert.equal(a.formatGenTime(365 * 86400), '365d 0h 0m 0s', 'exactly one year stays in days');
+assert.equal(a.formatGenTime(366 * 86400), '1.003 years', 'durations above one year display in years');
+assert.equal(a.formatGenTime(365 * 86400 * 1e9), '1.000 eons', 'one billion years display in eons');
+assert.equal(a.formatGenTime(365 * 86400 * 2e9), '2.000 eons', 'eon display scales for longer durations');
 doc.getElementById('buy-skill-9').click();
 assert(skillState.challengePower.eq(9), '9S first level awards 1 DP');
 assert(Math.abs(a.skillGainRate().toNumber() - .384) < 1e-10, '9S multiplies Skill gain by 1.2 after its first-level DP reward');

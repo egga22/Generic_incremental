@@ -9,6 +9,8 @@ const RED_FISH_REEL_WINDOW = 850;
 const DARK_MATTER_2_MAX = 20;
 const GARBAGE_COST = '1e900';
 const MAINLINE_SOFT_CAP = '1e1000';
+const GEN_TIME_YEAR_SECONDS = 365 * 24 * 60 * 60;
+const GEN_TIME_EON_YEARS = 1e9;
 const SKILL_UPGRADE_MAX = [1, 20, 50, 99, 20, 1, 30, 1, 3, 8, 1, 30, 1, 1, 1, 1, 1, 1, 1, 1, 20, 5, 60, 1, 10, 1, 3, 1];
 const SKILL_UPGRADE_LOAD_MAX = [1, 160, 50, 99, 110, 1, 30, 1, 3, 8, 1, 30, 1, 1, 1, 1, 1, 1, 1, 1, 20, 5, 60, 1, 10, 1, 3, 1];
 const MAINLINE_CURRENCIES = {
@@ -288,6 +290,9 @@ function skillUpgradeEffect(index) {
 let smallDodecahedronHovered = false;
 function formatGenTime(seconds) {
   const total = Math.floor(seconds);
+  const years = total / GEN_TIME_YEAR_SECONDS;
+  if (years >= GEN_TIME_EON_YEARS) return `${(years / GEN_TIME_EON_YEARS).toFixed(3)} eons`;
+  if (years > 1) return `${years.toFixed(3)} years`;
   const days = Math.floor(total / 86400);
   const hours = Math.floor(total % 86400 / 3600);
   const minutes = Math.floor(total % 3600 / 60);
