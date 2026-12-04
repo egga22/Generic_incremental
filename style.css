@@ -134,6 +134,43 @@ body.dark-screen #deep-settings {
   background: #151515;
 }
 
+.distance-minigame {
+  margin-top: 20px;
+  padding: 14px;
+  border: 1px solid #aaa;
+  background: #f2f2f2;
+}
+.distance-minigame h3 { margin: 0 0 7px; }
+.distance-minigame > p { color: #555; font-size: 12px; }
+.distance-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 12px 0;
+  color: #444;
+}
+.distance-upgrade {
+  margin-top: 14px;
+  background: #e5e5e5;
+  border-color: #aaa;
+  color: #555;
+}
+.distance-upgrade h4 { margin: 0 0 5px; font-size: 13px; }
+.distance-upgrade p { margin: 0; color: #555; }
+body.dark-screen .distance-minigame {
+  border-color: #555;
+  background: #111;
+  color: #eee;
+}
+body.dark-screen .distance-minigame > p,
+body.dark-screen .distance-summary { color: #ccc; }
+body.dark-screen .distance-upgrade {
+  border-color: #555;
+  background: #222;
+  color: #ccc;
+}
+body.dark-screen .distance-upgrade p { color: #bbb; }
+
 #deep-settings::backdrop { background: #0008; }
 
 .deep-settings-header {

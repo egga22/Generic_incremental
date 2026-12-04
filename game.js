@@ -12,13 +12,34 @@ const GARBAGE_COST = '1e900';
 const MAINLINE_SOFT_CAP = '1e1000';
 const GEN_TIME_YEAR_SECONDS = 365 * 24 * 60 * 60;
 const GEN_TIME_EON_YEARS = 1e9;
-const SKILL_UPGRADE_MAX = [1, 20, 50, 99, 20, 1, 30, 1, 3, 8, 1, 30, 1, 1, 1, 1, 1, 1, 1, 1, 20, 5, 60, 1, 10, 1, 3, 1];
-const SKILL_UPGRADE_LOAD_MAX = [1, 160, 50, 99, 110, 1, 30, 1, 3, 8, 1, 30, 1, 1, 1, 1, 1, 1, 1, 1, 20, 5, 60, 1, 10, 1, 3, 1];
+const SKILL_UPGRADE_MAX = [1, 20, 50, 99, 20, 1, 30, 1, 3, 8, 1, 30, 1, 1, 1, 1, 1, 1, 1, 1, 20, 5, 60, 1, 10, 1, 3, 1, 1];
+const SKILL_UPGRADE_LOAD_MAX = [1, 160, 50, 99, 110, 1, 30, 1, 3, 8, 1, 30, 1, 1, 1, 1, 1, 1, 1, 1, 20, 5, 60, 1, 10, 1, 3, 1, 1];
 const MAINLINE_CURRENCIES = {
   points: 'balance', tokens: 'tokens', credits: 'credits', data: 'data', spark: 'spark', ascendance: 'ascendance'
 };
-const CURRENCY_KEYS = ['balance', 'runEarned', 'lifetime', 'tokens', 'credits', 'data', 'cubeClicks', 'alpha', 'ascendance', 'darkMatter', 'darkMatterCoinBoost', 'spark', 'fishPoints', 'ballPoints', 'fortuneBase', 'blackjackStake', 'epsilon', 'skill', 'challengePower'];
+const CURRENCY_KEYS = ['balance', 'runEarned', 'lifetime', 'tokens', 'credits', 'data', 'cubeClicks', 'alpha', 'ascendance', 'darkMatter', 'darkMatterCoinBoost', 'spark', 'fishPoints', 'ballPoints', 'fortuneBase', 'blackjackStake', 'epsilon', 'skill', 'challengePower', 'distance'];
 const D = value => value instanceof Decimal ? value : new Decimal(value ?? 0);
+const DISTANCE_MILESTONES = [
+  { planckLengths: '1e6', name: 'Quectometer', symbol: 'qm', meters: '1e-30' },
+  { planckLengths: '1e9', name: 'Rontometer', symbol: 'rm', meters: '1e-27' },
+  { planckLengths: '1e12', name: 'Yoctometer', symbol: 'ym', meters: '1e-24' },
+  { planckLengths: '1e15', name: 'Zeptometer', symbol: 'zm', meters: '1e-21' },
+  { planckLengths: '1e18', name: 'Attometer', symbol: 'am', meters: '1e-18' },
+  { planckLengths: '1e21', name: 'Femtometer', symbol: 'fm', meters: '1e-15' },
+  { planckLengths: '1e24', name: 'Picometer', symbol: 'pm', meters: '1e-12' },
+  { planckLengths: '1e27', name: 'Nanometer', symbol: 'nm', meters: '1e-9' },
+  { planckLengths: '1e33', name: 'Millimeter', symbol: 'mm', meters: '1e-3' },
+  { planckLengths: '1e36', name: 'Meter', symbol: 'm', meters: '1' },
+  { planckLengths: '1e39', name: 'Kilometer', symbol: 'km', meters: '1e3' },
+  { planckLengths: '1e42', name: 'Megameter', symbol: 'Mm', meters: '1e6' },
+  { planckLengths: '1e45', name: 'Gigameter', symbol: 'Gm', meters: '1e9' },
+  { planckLengths: '1e48', name: 'Terameter', symbol: 'Tm', meters: '1e12' },
+  { planckLengths: '1e51', name: 'Petameter', symbol: 'Pm', meters: '1e15' },
+  { planckLengths: '3.09e52', name: 'Parsec', symbol: 'pc', meters: '3.09e16' },
+  { planckLengths: '3.09e61', name: 'Gigaparsec', symbol: 'Gpc', meters: '3.09e25' },
+  { planckLengths: '8.8065e62', name: 'Universe', symbol: 'universes', meters: '8.8065e26' },
+  { planckLengths: '8.8065e365', name: 'Multiverse', symbol: 'multiverses', meters: '8.8065e329' }
+];
 function upgradeLevelMax() { return BASE_MAX_UPGRADE_LEVEL + (state?.cyan15Bought ? 250 : 0); }
 const lt = (a, b) => D(a).lt(b);
 const lte = (a, b) => D(a).lte(b);
@@ -67,8 +88,8 @@ Object.assign(initialState, {
   sparkCharge: 0, sparkBurstUntil: 0, sparkBurstPower: 1,
   automationPresets: ['off', 'off'], automationSeconds: [30, 60],
   automationReserve: [10, 10], automationLastReset: [0, 0],
-  skillUnlocked: false, totalSkillPrestiges: 0, skillUpgradeLevels: Array(28).fill(0),
-  skill: 0, challengePower: 0, genTime: 0, skillFuelRemaining: 0, skillFuelCooldown: 0,
+  skillUnlocked: false, totalSkillPrestiges: 0, skillUpgradeLevels: Array(29).fill(0),
+  skill: 0, challengePower: 0, genTime: 0, skillFuelRemaining: 0, skillFuelCooldown: 0, distance: 1,
   skillCyanSquareCounts: Array(3).fill(0)
 });
 const NPCS = [
@@ -100,6 +121,7 @@ const savedState = loadState();
 let state = { ...initialState, ...savedState, totalPrestiges: savedState.totalPrestiges ?? savedState.tokens ?? 0, tokenResetCount: savedState.tokenResetCount ?? savedState.totalPrestiges ?? savedState.tokens ?? 0 };
 if (!PRESTIGE_STYLES.includes(state.prestigeAnimation)) state.prestigeAnimation = 'bar';
 for (const key of CURRENCY_KEYS) state[key] = normalizeSavedCurrency(Object.hasOwn(savedState, key) ? savedState[key] : initialState[key]);
+if (lt(state.distance, 1)) state.distance = D(1);
 state.automationBought = Array.from({ length: 12 }, (_, i) => Boolean(savedState.automationBought?.[i]));
 state.automationActive = Array.from({ length: 12 }, (_, i) => Boolean(savedState.automationActive?.[i] ?? savedState.automationBought?.[i]));
 state.dataLore = Array.from({ length: 5 }, (_, i) => Boolean(savedState.dataLore?.[i]));
@@ -157,7 +179,7 @@ state.epsilonOctahedronTimer = Number.isFinite(savedState.epsilonOctahedronTimer
 state.sectionOctahedrons = Array.isArray(savedState.sectionOctahedrons) && savedState.sectionOctahedrons.length <= 30 && savedState.sectionOctahedrons.every(id => typeof id === 'string' && /^upgrade-[a-z0-9-]{1,80}$/.test(id)) ? savedState.sectionOctahedrons : [];
 state.sectionOctahedronTimer = Number.isFinite(savedState.sectionOctahedronTimer) && savedState.sectionOctahedronTimer >= 0 && savedState.sectionOctahedronTimer < 5 ? savedState.sectionOctahedronTimer : 0;
 state.priceOrigins ||= {};
-state.skillUpgradeLevels = Array.from({ length: 28 }, (_, i) => Math.max(0, Math.min(SKILL_UPGRADE_LOAD_MAX[i], Math.floor(Number(savedState.skillUpgradeLevels?.[i]) || 0))));
+state.skillUpgradeLevels = Array.from({ length: 29 }, (_, i) => Math.max(0, Math.min(SKILL_UPGRADE_LOAD_MAX[i], Math.floor(Number(savedState.skillUpgradeLevels?.[i]) || 0))));
 state.skillCyanSquareCounts = Array.from({ length: 3 }, (_, i) => Math.max(0, Math.min(4, Math.floor(Number(savedState.skillCyanSquareCounts?.[i]) || 0))));
 state.skillUpgradeLevels[1] = Math.min(state.skillUpgradeLevels[1], 20 + state.skillUpgradeLevels[4] * 2);
 state.skillUpgradeLevels[4] = Math.min(state.skillUpgradeLevels[4], 20 + state.skillUpgradeLevels[11] * 3);
@@ -245,11 +267,11 @@ function epsilonGainRate() {
     .times(D(2.5).pow(state.epsilonUpgrade8Level));
 }
 function skillUpgradeCost(index, level = state.skillUpgradeLevels[index - 1]) {
-  const baseCost = [0, 0, .1, .5, 5, 1, 15, 30, 0, 0, 0, 40, 100, 1000, 1000, 0, 5000, 20000, 100000, 500000, 2000000, 0, 100000, 0, 200000, 500000][index];
+  const baseCost = [0, 0, .1, .5, 5, 1, 15, 30, 0, 0, 0, 40, 100, 1000, 1000, 0, 5000, 20000, 100000, 500000, 2000000, 0, 100000, 0, 200000, 500000, 0, 0, 0, 1000000000][index];
   return D(baseCost).times(D(2).pow(level));
 }
 function skillGenTimeCost(index, level = state.skillUpgradeLevels[index - 1]) {
-  const costs = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 180, 330, 0, 0, 0, 3600, 3600, 10800, 36000, 86400, 259200, 86400, 0, 3600, 0, 0, 259200];
+  const costs = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 180, 330, 0, 0, 0, 3600, 3600, 10800, 36000, 86400, 259200, 86400, 0, 3600, 0, 0, 259200, 0, 0, 604800];
   return index === 10 ? D(costs[index]).times(D(2).pow(level)) : D(costs[index] || 0);
 }
 function skillCyanUpgradeCost(index) {
@@ -264,7 +286,7 @@ function skillUpgradeMax(index) {
 }
 function skillUpgradeReady(index) {
   if (index === 1) return true;
-  const prerequisite = { 2: 1, 3: 2, 4: 3, 5: 3, 6: 4, 7: 6, 8: 7, 9: 8, 10: 8, 11: 10, 12: 11, 13: 12, 14: 13, 15: 14, 16: 15, 17: 16, 18: 17, 19: 18, 20: 19, 21: 18, 22: 19, 23: 21, 24: 22, 25: 24, 26: 25, 27: 25, 28: 25 }[index];
+  const prerequisite = { 2: 1, 3: 2, 4: 3, 5: 3, 6: 4, 7: 6, 8: 7, 9: 8, 10: 8, 11: 10, 12: 11, 13: 12, 14: 13, 15: 14, 16: 15, 17: 16, 18: 17, 19: 18, 20: 19, 21: 18, 22: 19, 23: 21, 24: 22, 25: 24, 26: 25, 27: 25, 28: 25, 29: 28 }[index];
   return state.skillUpgradeLevels[prerequisite - 1] > 0;
 }
 function skillUpgradeEffect(index) {
@@ -296,7 +318,40 @@ function skillUpgradeEffect(index) {
   if (index === 26) return 'GenTime gain: raised to the power of 1.1';
   if (index === 27) return `Skill gain: raised to the power of ${D(1.05).pow(state.skillUpgradeLevels[26])}`;
   if (index === 28) return 'Skill and GenTime gain: raised to the power of 1.025';
+  if (index === 29) return 'Unlocks the Distance minigame';
   return '';
+}
+function distanceMilestoneStatus() {
+  let current = 'Planck Length';
+  for (const milestone of DISTANCE_MILESTONES) {
+    if (gte(state.distance, milestone.planckLengths)) current = milestone.name;
+    else return {
+      current,
+      next: `${milestone.name} (${milestone.symbol}) at ${fmt(milestone.planckLengths)} Planck Lengths (${formatDistanceMeters(milestone.meters)} m)`
+    };
+  }
+  return gt(state.distance, DISTANCE_MILESTONES.at(-1).planckLengths)
+    ? { current: 'Beyond the Multiverse', next: 'Keep going beyond the Multiverse' }
+    : { current, next: 'Multiverse milestone reached' };
+}
+function formatDistanceMeters(meters) {
+  return D(meters).toExponential(2).replace(/\.?0+e/, 'e').replace(/e\+/g, 'e');
+}
+function formatDistance() {
+  let unit = { planckLengths: '1', symbol: 'Planck Length', meters: '1e-36' };
+  for (const milestone of DISTANCE_MILESTONES) {
+    if (gte(state.distance, milestone.planckLengths)) unit = milestone;
+    else break;
+  }
+  const amount = D(state.distance).div(unit.planckLengths);
+  const symbol = unit.symbol === 'universes' ? amount.eq(1) ? 'universe' : 'universes'
+    : unit.symbol === 'multiverses' ? amount.eq(1) ? 'multiverse' : 'multiverses' : unit.symbol;
+  return `${fmt(amount)} ${symbol} (${formatDistanceMeters(D(unit.meters).times(amount))} m)`;
+}
+function advanceDistance() {
+  if (!state.skillUnlocked || !state.skillUpgradeLevels[28]) return;
+  state.distance = state.distance.times(10);
+  render(); save();
 }
 let smallDodecahedronHovered = false;
 function formatGenTime(seconds) {
@@ -350,8 +405,8 @@ function tickSkill(elapsed) {
   state.skillFuelCooldown = Math.max(0, state.skillFuelCooldown - elapsed);
 }
 function buySkillUpgrade(index) {
-  if (!Number.isInteger(index) || index < 1 || index > 28 || !state.skillUnlocked || !skillUpgradeReady(index) || state.skillUpgradeLevels[index - 1] >= skillUpgradeMax(index)) return;
-  const isCyan = index >= 26;
+  if (!Number.isInteger(index) || index < 1 || index > 29 || !state.skillUnlocked || !skillUpgradeReady(index) || state.skillUpgradeLevels[index - 1] >= skillUpgradeMax(index)) return;
+  const isCyan = index >= 26 && index <= 28;
   const cost = isCyan ? skillCyanUpgradeCost(index) : skillUpgradeCost(index);
   const skillCost = isCyan && index === 26 ? D(0) : cost;
   const timeCost = index === 26 ? cost : isCyan ? D(0) : skillGenTimeCost(index);
@@ -2084,13 +2139,18 @@ function render() {
     : state.skillFuelCooldown > 0 ? `Cooldown · ${formatGenTime(state.skillFuelCooldown)}` : 'Fuel ready';
   document.querySelector('#fuel-button').disabled = !state.skillUpgradeLevels[12] || fuelActive || state.skillFuelCooldown > 0;
   document.querySelector('#fuel-button').textContent = fuelActive ? 'Fuel active' : state.skillFuelCooldown > 0 ? 'Fuel cooling down' : 'Activate Fuel';
+  document.querySelector('#distance-minigame').hidden = state.skillUpgradeLevels[28] === 0;
+  document.querySelector('#distance-balance').textContent = formatDistance();
+  const distanceStatus = distanceMilestoneStatus();
+  document.querySelector('#distance-current-scale').textContent = `Current scale: ${distanceStatus.current}`;
+  document.querySelector('#distance-next-scale').textContent = `Next milestone: ${distanceStatus.next}`;
   const dodecahedron = document.querySelector('#small-dodecahedron');
   dodecahedron.hidden = state.skillUpgradeLevels[5] === 0;
   dodecahedron.classList.toggle('hovered', smallDodecahedronHovered);
-  for (let index = 1; index <= 28; index += 1) {
+  for (let index = 1; index <= 29; index += 1) {
     const level = state.skillUpgradeLevels[index - 1];
     const max = skillUpgradeMax(index);
-    const isCyan = index >= 26;
+    const isCyan = index >= 26 && index <= 28;
     const cyanCost = isCyan ? skillCyanUpgradeCost(index) : D(0);
     const cost = isCyan ? cyanCost : skillUpgradeCost(index);
     const timeCost = index === 26 ? cyanCost : isCyan ? D(0) : skillGenTimeCost(index);
@@ -2770,7 +2830,8 @@ function installSkillInterface() {
     ['Fuel overdrive', 'Increase Fuel gain multiplier by 1× per level, up to 10 levels. Requires 24S.', '10'],
     ['GenTime exponent', 'Requires 25S. Raise GenTime gain to the power of 1.1. CYAN: buying this squares the costs of 27S and 28S.', '1'],
     ['Skill exponent', 'Requires 25S. Raise Skill gain to the power of 1.05 per level, up to 3 levels. CYAN: buying this squares the costs of 26S and 28S.', '3'],
-    ['Unified exponent', 'Requires 25S. Raise both Skill and GenTime gain to the power of 1.025. CYAN: buying this squares the costs of 26S and 27S.', '1']
+    ['Unified exponent', 'Requires 25S. Raise both Skill and GenTime gain to the power of 1.025. CYAN: buying this squares the costs of 26S and 27S.', '1'],
+    ['Distance', 'Requires 28S. Unlocks a minigame where you start at 1 Planck length and travel to ever greater distances. Distance is tracked as a currency.', '1']
   ];
   const skillPanel = document.createElement('section');
   skillPanel.id = 'skill-upgrades'; skillPanel.hidden = true;
@@ -2782,7 +2843,20 @@ function installSkillInterface() {
     ${upgrades.map(([name, description, max], offset) => {
     const index = offset + 1;
     return `<article class="upgrade skill-upgrade locked" id="upgrade-skill-${index}"><div><h3>${index}S. ${name}</h3><p>${description}</p><div class="effect">First level: <span class="challenge-power">+1 DP</span> · <span id="skill-effect-${index}">${skillUpgradeEffect(index)}</span> · Level <span id="skill-level-${index}">0</span> / <span id="skill-level-max-${index}">${max}</span></div></div><button id="buy-skill-${index}" type="button" disabled></button></article>`;
-  }).join('')}`;
+  }).join('')}
+    <section id="distance-minigame" class="distance-minigame" hidden aria-labelledby="distance-minigame-title">
+      <h3 id="distance-minigame-title">Distance minigame</h3>
+      <p>Travel ×10 farther each time. Distance is saved as its own currency, and the displayed unit changes as you reach new scales.</p>
+      <div class="distance-summary" aria-live="polite">
+        <strong>Distance <span id="distance-balance">1 Planck Length</span></strong>
+        <span id="distance-current-scale">Current scale: Planck-length scale</span>
+        <span id="distance-next-scale">Next milestone: Proton scale at 1e20 Planck lengths</span>
+      </div>
+      <button id="distance-travel" type="button">Travel ×10</button>
+      <article id="distance-upgrades-placeholder" class="upgrade distance-upgrade">
+        <div><h4>Distance upgrades</h4><p>More upgrades will be added here later.</p></div>
+      </article>
+    </section>`;
   document.querySelector('#data-upgrades').before(skillPanel);
   const dodecahedron = document.querySelector('#small-dodecahedron');
   const setDodecahedronHovered = hovered => { smallDodecahedronHovered = hovered; };
@@ -2791,6 +2865,7 @@ function installSkillInterface() {
   dodecahedron.addEventListener('focus', () => setDodecahedronHovered(true));
   dodecahedron.addEventListener('blur', () => setDodecahedronHovered(false));
   skillPanel.querySelector('#fuel-button').addEventListener('click', startSkillFuel);
+  skillPanel.querySelector('#distance-travel').addEventListener('click', advanceDistance);
   const prestigeButton = document.createElement('button');
   prestigeButton.type = 'button'; prestigeButton.id = 'skill-prestige-button'; prestigeButton.disabled = true;
   prestigeButton.innerHTML = '<span id="skill-prestige-label">1e1000 C$ for 0.01 Skill · resets Credits</span>';
@@ -3692,11 +3767,11 @@ function isValidSave(snapshot) {
     if (!Object.hasOwn(initialState, key)) return false;
     if (CURRENCY_KEYS.includes(key)) {
       return (typeof value === 'string' && value.trim() !== '' || typeof value === 'number')
-        && D(value).isFinite() && D(value).gte(0);
+        && D(value).isFinite() && D(value).gte(key === 'distance' ? 1 : 0);
     }
     if (key === 'skillUpgradeLevels') {
       const legacyMax = [1, 10, 2, 10, 10, 10, 10, 10, 10, 10];
-      if (!Array.isArray(value) || ![10, 12, 20, 24, 28].includes(value.length)) return false;
+      if (!Array.isArray(value) || ![10, 12, 20, 24, 28, 29].includes(value.length)) return false;
       const maxLevels = value.length === 10 ? legacyMax : SKILL_UPGRADE_MAX;
       return value.every((level, index) => Number.isSafeInteger(level) && level >= 0
         && level <= (value.length !== 10 && index === 2 ? Number.MAX_SAFE_INTEGER : maxLevels[index]))
