@@ -286,7 +286,7 @@ function skillUpgradeMax(index) {
 }
 function skillUpgradeReady(index) {
   if (index === 1) return true;
-  const prerequisite = { 2: 1, 3: 2, 4: 3, 5: 3, 6: 4, 7: 6, 8: 7, 9: 8, 10: 8, 11: 10, 12: 11, 13: 12, 14: 13, 15: 14, 16: 15, 17: 16, 18: 17, 19: 18, 20: 19, 21: 18, 22: 19, 23: 21, 24: 22, 25: 24, 26: 25, 27: 25, 28: 25, 29: 28 }[index];
+  const prerequisite = { 2: 1, 3: 2, 4: 3, 5: 3, 6: 4, 7: 6, 8: 7, 9: 8, 10: 8, 11: 10, 12: 11, 13: 12, 14: 13, 15: 14, 16: 15, 17: 16, 18: 17, 19: 18, 20: 19, 21: 18, 22: 19, 23: 21, 24: 22, 25: 24, 26: 25, 27: 25, 28: 25, 29: 25 }[index];
   return state.skillUpgradeLevels[prerequisite - 1] > 0;
 }
 function skillUpgradeEffect(index) {
@@ -2831,7 +2831,7 @@ function installSkillInterface() {
     ['GenTime exponent', 'Requires 25S. Raise GenTime gain to the power of 1.1. CYAN: buying this squares the costs of 27S and 28S.', '1'],
     ['Skill exponent', 'Requires 25S. Raise Skill gain to the power of 1.05 per level, up to 3 levels. CYAN: buying this squares the costs of 26S and 28S.', '3'],
     ['Unified exponent', 'Requires 25S. Raise both Skill and GenTime gain to the power of 1.025. CYAN: buying this squares the costs of 26S and 27S.', '1'],
-    ['Distance', 'Requires 28S. Unlocks a minigame where you start at 1 Planck length and travel to ever greater distances. Distance is tracked as a currency.', '1']
+    ['Distance', 'Requires 25S. Unlocks a minigame where you start at 1 Planck length and travel to ever greater distances. Distance is tracked as a currency.', '1']
   ];
   const skillPanel = document.createElement('section');
   skillPanel.id = 'skill-upgrades'; skillPanel.hidden = true;
