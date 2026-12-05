@@ -14,7 +14,7 @@ let source = fs.readFileSync('game.js','utf8').replace("import Decimal from './b
 source += `
 globalThis.testAPI = {get state(){return state}, D, rate, saleGain, applyCurrencyGain, applyAlphaGain, epsilonGainRate, darkMatterRate, tickEpsilon, ascendanceGain, highPointUpgradeCost, highPointUpgradeReady, updateSectionOctahedrons, updateAlphaBouncyBall, ballPointGain, registerAlphaBallBounce, tickAlphaBallPoison, kirbyBonus, feedKirby, tokenReward, creditMultiplier, challengeExponent, challengeDuration, challengeGainMultiplier, resetAscendanceRun, resetCreditRun, runAutomations, runPresetResets, presetAllowsPurchase, isValidSave, serializeState, render, checkAchievements, recordFortuneRitual, spinFortune, bankFortune, fortuneUsed, fortuneCapacity, fortuneSegments, clearFortuneChain, updateFortuneProgress, unbuyUpgrade, refundUpgradeRows};`;
 vm.runInContext(source, context);
-vm.runInContext('Object.assign(testAPI, { formatGenTime, skillGainRate, genTimeGainRate, skillUpgradeCost, skillGenTimeCost, skillUpgradeMax, skillCyanUpgradeCost, skillUpgradeReady, buySkillUpgrade, startSkillFuel, tickSkill, creditPrestigeReward, performSkillPrestige, advanceDistance, distanceMilestoneStatus, distanceUpgradeCost, distanceTravelMultiplier, formatDistanceMultiplier, formatDistance });', context);
+vm.runInContext('Object.assign(testAPI, { formatGenTime, skillGainRate, genTimeGainRate, skillUpgradeCost, skillGenTimeCost, skillUpgradeMax, skillCyanUpgradeCost, skillUpgradeReady, buySkillUpgrade, startSkillFuel, tickSkill, creditPrestigeReward, performSkillPrestige, advanceDistance, distanceMilestoneStatus, distanceUpgradeCost, distanceMultiplierUpgradeCost, distanceTravelMultiplier, formatDistanceMultiplier, formatDistance });', context);
 const a = context.testAPI, s = a.state, doc = dom.window.document;
 assert(a.isValidSave(JSON.parse(a.serializeState())), 'fresh save round trip');
 assert(a.isValidSave({balance:0,runEarned:0}), 'old save accepted');
@@ -1141,7 +1141,7 @@ doc.getElementById('small-dodecahedron').dispatchEvent(new dom.window.Event('poi
 skillState.skill = a.D('1e30'); a.render(); doc.getElementById('buy-skill-12').click();
 assert(skillState.challengePower.eq(12), '12S first level awards 1 DP');
 assert.equal(doc.getElementById('skill-level-max-5').textContent, '23', '12S adds three levels to the 5S cap');
-assert.equal(skillState.skillUpgradeLevels.length, 30);
+assert.equal(skillState.skillUpgradeLevels.length, 31);
 const serializedSkillSave = JSON.parse(a.serializeState());
 assert.equal(serializedSkillSave.skill, skillState.skill.toString());
 assert.equal(serializedSkillSave.challengePower, '12');
@@ -1152,6 +1152,7 @@ assert(a.isValidSave(skillSave), 'Skill currencies, GenTime, and upgrade levels 
 assert(a.isValidSave({...skillSave, skillUpgradeLevels: skillSave.skillUpgradeLevels.slice(0, 24)}), 'pre-28 Skill upgrade saves remain valid');
 assert(a.isValidSave({...skillSave, skillUpgradeLevels: skillSave.skillUpgradeLevels.slice(0, 28)}), 'pre-29 Skill upgrade saves remain valid');
 assert(a.isValidSave({...skillSave, skillUpgradeLevels: skillSave.skillUpgradeLevels.slice(0, 29)}), 'pre-30 Skill upgrade saves remain valid');
+assert(a.isValidSave({...skillSave, skillUpgradeLevels: skillSave.skillUpgradeLevels.slice(0, 30)}), 'pre-31 Skill upgrade saves remain valid');
 assert(!a.isValidSave({...skillSave, skillUpgradeLevels: Array(10).fill(11)}), 'invalid Skill upgrade array length is rejected');
 assert(!a.isValidSave({...skillSave, skillUpgradeLevels: [1, 23, ...skillState.skillUpgradeLevels.slice(2)]}), '2S cap cannot exceed the 5S-derived limit');
 assert(!a.isValidSave({...skillSave, genTime: -1}), 'negative GenTime is rejected');
@@ -1312,6 +1313,8 @@ assert.equal(skillState.skillUpgradeLevels[28], 1, '29S unlocks the Distance min
 assert(!doc.getElementById('distance-minigame').hidden, 'the Distance minigame appears after buying 29S');
 assert.equal(doc.getElementById('distance-balance').textContent, '1 Planck Length (1e-36 m)', 'Distance starts at one Planck length');
 assert(doc.getElementById('upgrade-skill-30').classList.contains('distance-upgrade'), '30S is shown as a Distance upgrade');
+assert(doc.getElementById('upgrade-skill-31').classList.contains('distance-upgrade'), '31S is shown as a Distance upgrade');
+assert(doc.getElementById('buy-skill-31').disabled, '31S stays locked until 30S is owned');
 assert.equal(doc.getElementById('buy-skill-30').textContent, '1 Planck Length', '30S starts at a cost of one Planck Length');
 assert(!doc.getElementById('buy-skill-30').disabled, '30S can be bought with the starting Distance');
 assert.equal(doc.getElementById('distance-travel').textContent, 'Travel ×1', 'Distance travel starts at ×1');
@@ -1348,6 +1351,37 @@ assert.equal(doc.getElementById('buy-skill-30').textContent, 'MAX LEVEL');
 assert(doc.getElementById('buy-skill-30').disabled, '30S cannot be purchased past level 50');
 assert.equal(doc.getElementById('distance-travel').textContent, 'Travel ×11', 'level 50 increases travel to ×11');
 assert(!a.isValidSave({...skillSave, skillUpgradeLevels: [...skillState.skillUpgradeLevels.slice(0, 29), 51]}), '30S levels above 50 are rejected');
+assert(a.skillUpgradeReady(31), '30S unlocks 31S');
+assert.equal(doc.getElementById('buy-skill-31').textContent, '1 multiverse · Reset Distance', '31S starts at a cost of one Multiverse');
+assert.equal(a.skillUpgradeMax(31), 50, '31S has a maximum level of 50');
+assert(a.distanceMultiplierUpgradeCost(0).eq('8.8065e365'), '31S level 1 costs one Multiverse');
+const distanceGainBefore31 = a.distanceTravelMultiplier();
+const challengePowerBefore31 = skillState.challengePower;
+skillState.distance = a.distanceMultiplierUpgradeCost(0);
+a.render();
+assert(!doc.getElementById('buy-skill-31').disabled, '31S is purchasable at one Multiverse');
+doc.getElementById('buy-skill-31').click();
+assert.equal(skillState.skillUpgradeLevels[30], 1, '31S can be purchased');
+assert(skillState.distance.eq(1), 'buying 31S resets Distance to one Planck Length');
+assert(skillState.challengePower.eq(challengePowerBefore31.plus(1)), 'the first 31S level awards 1 DP');
+assert(a.distanceTravelMultiplier().eq(distanceGainBefore31.times(2)), 'each 31S level doubles Distance gain');
+assert.equal(doc.getElementById('distance-travel').textContent, 'Travel ×22', '31S doubles the current travel multiplier');
+assert.equal(doc.getElementById('buy-skill-31').textContent, '10 multiverses · Reset Distance', 'each 31S purchase costs 10× more');
+skillState.distance = a.distanceMultiplierUpgradeCost(1);
+a.render();
+doc.getElementById('buy-skill-31').click();
+assert.equal(skillState.skillUpgradeLevels[30], 2, '31S is repeatable');
+assert(skillState.distance.eq(1), 'each 31S purchase resets Distance');
+assert(a.distanceTravelMultiplier().eq(distanceGainBefore31.times(4)), 'two 31S levels quadruple Distance gain');
+assert(a.distanceMultiplierUpgradeCost(49).eq(a.D('8.8065e414')), '31S costs 10× more per level through level 50');
+skillState.skillUpgradeLevels[30] = 49;
+skillState.distance = a.distanceMultiplierUpgradeCost(49);
+a.render();
+doc.getElementById('buy-skill-31').click();
+assert.equal(skillState.skillUpgradeLevels[30], 50, '31S can be purchased to level 50');
+assert.equal(doc.getElementById('buy-skill-31').textContent, 'MAX LEVEL');
+assert(doc.getElementById('buy-skill-31').disabled, '31S cannot be purchased past level 50');
+assert(!a.isValidSave({...skillSave, skillUpgradeLevels: [...skillState.skillUpgradeLevels.slice(0, 30), 51]}), '31S levels above 50 are rejected');
 skillState.distance = a.D('1e6');
 a.render();
 assert.equal(doc.getElementById('distance-balance').textContent, '1 qm (1e-30 m)', 'the display switches to Quectometers at 1e-30 meters');
@@ -1390,19 +1424,20 @@ vm.runInContext('(function(){'+fs.readFileSync('break_eternity.js','utf8').repla
 vm.runInContext(source,smc);
 assert(smc.testAPI.state.challengePower.eq(3), 'loading a legacy save recalculates DP from distinct owned upgrades');
 assert.equal(smc.testAPI.state.skillUpgradeLevels[2], 50, 'legacy 3S levels above the cap are normalized');
-assert.equal(smc.testAPI.state.skillUpgradeLevels.length, 30, 'legacy Skill trees expand to include 30S');
+assert.equal(smc.testAPI.state.skillUpgradeLevels.length, 31, 'legacy Skill trees expand to include 31S');
 assert(smc.testAPI.state.distance.eq(1), 'legacy saves start Distance at one Planck length');
 assert.equal(skillMigration.window.document.getElementById('skill-level-max-3').textContent, '50', 'legacy saves show the finite 3S cap');
 const distanceMigration = new JSDOM(fs.readFileSync('index.html','utf8'), {url:'https://example.test',runScripts:'outside-only'});
 const dsc = distanceMigration.getInternalVMContext(); dsc.setInterval=()=>1; dsc.setTimeout=()=>1; dsc.clearTimeout=()=>{};
 dsc.localStorage.setItem('pocket-foundry-save-v2', JSON.stringify({
   balance: 0, runEarned: 0, skillUnlocked: true, distance: '0',
-  skillUpgradeLevels: [...Array(28).fill(0), 1, 1]
+  skillUpgradeLevels: [...Array(28).fill(0), 1, 1, 1]
 }));
 vm.runInContext('(function(){'+fs.readFileSync('break_eternity.js','utf8').replace(/export \{[\s\S]*?\};/,'globalThis.Decimal = y;')+'})();',dsc);
 vm.runInContext(source,dsc);
 assert(dsc.testAPI.state.distance.eq(0), 'loading a save preserves zero Distance after spending');
 assert.equal(dsc.testAPI.state.skillUpgradeLevels[29], 1, 'loading a save preserves 30S levels');
+assert.equal(dsc.testAPI.state.skillUpgradeLevels[30], 1, 'loading a save preserves 31S levels');
 assert.equal(distanceMigration.window.document.getElementById('distance-balance').textContent, '0 Planck Lengths (0 m)');
 const darkMatterMigration = new JSDOM(fs.readFileSync('index.html','utf8'), {url:'https://example.test',runScripts:'outside-only'});
 const dmc = darkMatterMigration.getInternalVMContext(); dmc.setInterval=()=>1; dmc.setTimeout=()=>1; dmc.clearTimeout=()=>{};
