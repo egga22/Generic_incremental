@@ -1248,6 +1248,7 @@ assert.equal(doc.getElementById('skill-level-max-25').textContent, '10');
 assert(doc.getElementById('buy-skill-25').disabled, '25S cannot be bought past its maximum');
 assert(a.skillUpgradeReady(29), '25S unlocks 29S without requiring 28S');
 assert(!doc.getElementById('upgrade-skill-29').hidden, '29S appears after 25S');
+assert(!doc.getElementById('buy-skill-29').disabled, '29S is purchasable before 28S when 25S is owned');
 assert(Math.abs(a.skillGainRate(true).div(a.skillGainRate(false)).toNumber() - 20) < 1e-10, '25S raises fueled Skill gain from ×10 to ×20 at max level');
 assert(Math.abs(a.genTimeGainRate(true).div(a.genTimeGainRate(false)).toNumber() - 20) < 1e-10, '25S also raises fueled GenTime gain');
 assert(!doc.getElementById('upgrade-skill-25').classList.contains('cyan-upgrade'));
