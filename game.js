@@ -323,14 +323,14 @@ function distanceUpgradeCost(level = state.skillUpgradeLevels[29]) { return D(10
 function distanceMultiplierUpgradeCost(level = state.skillUpgradeLevels[30]) {
   return D(MULTIVERSE_PLANCK_LENGTHS).times(D(10).pow(level));
 }
-function distanceSkillUpgradeCost(index) {
-  if (index === 35) return D('20e9');
+function distanceSkillUpgradeCost(index, level = state.skillUpgradeLevels[index - 1]) {
+  if (index === 35) return D('20e9').times(D(20).pow(level));
   if (index === 34) return D(0);
   return index === 32 ? D('1e9') : D('750e6');
 }
-function distanceSkillUpgradeDistanceCost(index) {
+function distanceSkillUpgradeDistanceCost(index, level = state.skillUpgradeLevels[index - 1]) {
   if (index === 34) return D(MULTIVERSE_PLANCK_LENGTHS).times(D('1e20'));
-  if (index === 35) return D(MULTIVERSE_PLANCK_LENGTHS).times(D('1e400'));
+  if (index === 35) return D(MULTIVERSE_PLANCK_LENGTHS).times(D('1e400')).times(D(20).pow(level));
   return index === 33 ? D(MULTIVERSE_PLANCK_LENGTHS).times(100) : D(0);
 }
 function distanceTravelMultiplier(travelLevel = state.skillUpgradeLevels[29], doublingLevel = state.skillUpgradeLevels[30]) {
@@ -3040,7 +3040,7 @@ function installSkillInterface() {
         <button id="buy-skill-34" type="button" disabled></button>
       </article>
       <article id="upgrade-skill-35" class="upgrade distance-upgrade locked">
-        <div><h4>35S. Lower harmonic base</h4><p>Requires 34S. Decreases the logarithm base used by 32S by 1 per level, up to 25 levels. Costs 20B Skill and 1e400 Multiverses per level.</p><div class="effect">First level: <span class="challenge-power">+1 DP</span> · <span id="skill-effect-35">32S logarithm base: 100</span> · Level <span id="skill-level-35">0</span> / <span id="skill-level-max-35">25</span></div></div>
+        <div><h4>35S. Lower harmonic base</h4><p>Requires 34S. Decreases the logarithm base used by 32S by 1 per level, up to 25 levels. Costs 20B Skill and 1e400 Multiverses, increasing by ×20 per level.</p><div class="effect">First level: <span class="challenge-power">+1 DP</span> · <span id="skill-effect-35">32S logarithm base: 100</span> · Level <span id="skill-level-35">0</span> / <span id="skill-level-max-35">25</span></div></div>
         <button id="buy-skill-35" type="button" disabled></button>
       </article>
     </section>`;
