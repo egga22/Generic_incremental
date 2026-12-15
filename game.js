@@ -1436,6 +1436,43 @@ const ALPHA_MAZE_UPGRADE_NAMES = [
   '7αm · Ball cache', '8αm · Red hand', '9αm · Oath of the hall',
   '10αm · Double echo', '11αm · Heavy breathing', '12αm · The exit'
 ];
+const ALPHA_MAZE_UPGRADE_EFFECTS = [
+  'Extends your visible radius from 3 to 5 tiles.',
+  'Adds 4 tiles to your visible radius.',
+  'Multiplies α gains by ×1.1.',
+  'Gives 50 α when found.',
+  'Adds 3 tiles to your visible radius and multiplies α gains by ×1.25.',
+  'Generates 1 α per second while the maze is unlocked.',
+  'Gives 100 BP when found.',
+  'Gives 100 BP when found.',
+  'No additional gameplay effect.',
+  'Doubles α gains.',
+  'Generates 5 α per second while the maze is unlocked.',
+  'Gives 1000 α when found.'
+];
+
+function installAlphaMazeUpgradeList() {
+  const list = document.createElement('section');
+  list.id = 'alpha-maze-upgrade-list';
+  list.className = 'alpha-maze-upgrade-list';
+  list.hidden = true;
+  list.setAttribute('aria-label', 'Upgrades found in The Back Hallway');
+  list.innerHTML = `<h3>Found in The Back Hallway</h3>${ALPHA_MAZE_UPGRADE_NAMES.map((name, index) => `
+    <article id="alpha-maze-upgrade-${index}" class="upgrade alpha-maze-upgrade" hidden>
+      <div><h3>${name}</h3><p>${ALPHA_MAZE_UPGRADE_EFFECTS[index]}</p></div>
+    </article>`).join('')}`;
+  document.querySelector('#upgrade-alpha-maze').after(list);
+}
+
+function renderAlphaMazeUpgradeList() {
+  const foundCount = state.alphaMazeUpgrades.filter(Boolean).length;
+  document.querySelector('#alpha-maze-upgrade-list').hidden = foundCount === 0;
+  state.alphaMazeUpgrades.forEach((found, index) => {
+    document.querySelector(`#alpha-maze-upgrade-${index}`).hidden = !found;
+  });
+}
+
+installAlphaMazeUpgradeList();
 
 function mazeVisibleDistance() {
   let distance = state.alphaMazeUpgrades[0] ? 5 : 3;
@@ -1451,6 +1488,7 @@ function collectAlphaMazeUpgrade(index) {
   if (index === 6) state.ballPoints = D(state.ballPoints).plus(100);
   if (index === 7) state.ballPoints = D(state.ballPoints).plus(100);
   if (index === 11) changeAlpha(D(1000));
+  renderAlphaMazeUpgradeList();
   toast(`${ALPHA_MAZE_UPGRADE_NAMES[index]} found`);
   save();
   renderMaze();
@@ -2400,6 +2438,7 @@ function render() {
   mazeCard.classList.toggle('locked', !mazeAvailable);
   mazeButton.disabled = !mazeAvailable || state.alphaMazeUnlocked || lt(state.alpha, 1000);
   mazeButton.textContent = state.alphaMazeUnlocked ? 'Entered' : '1000 α';
+  renderAlphaMazeUpgradeList();
   document.querySelector('#alpha-maze').hidden = activeTab !== 'alpha' || !state.alphaMazeUnlocked;
   if (state.alphaMazeUnlocked && activeTab === 'alpha') renderMaze();
   const alphaButtonNamesToggle = document.querySelector('#toggle-alpha-button-names');
