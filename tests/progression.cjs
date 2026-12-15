@@ -14,7 +14,7 @@ let source = fs.readFileSync('game.js','utf8').replace("import Decimal from './b
 source += `
 globalThis.testAPI = {get state(){return state}, D, rate, saleGain, applyCurrencyGain, applyAlphaGain, epsilonGainRate, darkMatterRate, tickEpsilon, ascendanceGain, highPointUpgradeCost, highPointUpgradeReady, updateSectionOctahedrons, updateAlphaBouncyBall, ballPointGain, registerAlphaBallBounce, tickAlphaBallPoison, kirbyBonus, feedKirby, tokenReward, creditMultiplier, challengeExponent, challengeDuration, challengeGainMultiplier, resetAscendanceRun, resetCreditRun, runAutomations, runPresetResets, presetAllowsPurchase, isValidSave, serializeState, render, checkAchievements, recordFortuneRitual, spinFortune, bankFortune, fortuneUsed, fortuneCapacity, fortuneSegments, clearFortuneChain, updateFortuneProgress, unbuyUpgrade, refundUpgradeRows};`;
 vm.runInContext(source, context);
-vm.runInContext('Object.assign(testAPI, { formatGenTime, skillGainRate, distanceSkillMultiplier, skillFuelCooldownDuration, genTimeGainRate, skillUpgradeCost, skillGenTimeCost, skillUpgradeMax, skillCyanUpgradeCost, skillUpgradeReady, buySkillUpgrade, startSkillFuel, tickSkill, creditPrestigeReward, performSkillPrestige, advanceDistance, distanceMilestoneStatus, distanceUpgradeCost, distanceMultiplierUpgradeCost, distanceTravelMultiplier, formatDistanceMultiplier, formatDistance, DISTANCE_MILESTONES });', context);
+vm.runInContext('Object.assign(testAPI, { formatGenTime, skillGainRate, distanceSkillMultiplier, distanceSkillLogBase, skillFuelCooldownDuration, genTimeGainRate, skillUpgradeCost, skillGenTimeCost, skillUpgradeMax, skillCyanUpgradeCost, skillUpgradeReady, buySkillUpgrade, startSkillFuel, tickSkill, creditPrestigeReward, performSkillPrestige, advanceDistance, distanceMilestoneStatus, distanceUpgradeCost, distanceMultiplierUpgradeCost, distanceSkillUpgradeCost, distanceSkillUpgradeDistanceCost, distanceTravelMultiplier, formatDistanceMultiplier, formatDistance, DISTANCE_MILESTONES });', context);
 const a = context.testAPI, s = a.state, doc = dom.window.document;
 assert(a.isValidSave(JSON.parse(a.serializeState())), 'fresh save round trip');
 assert(a.isValidSave({balance:0,runEarned:0}), 'old save accepted');
@@ -1141,7 +1141,7 @@ doc.getElementById('small-dodecahedron').dispatchEvent(new dom.window.Event('poi
 skillState.skill = a.D('1e30'); a.render(); doc.getElementById('buy-skill-12').click();
 assert(skillState.challengePower.eq(12), '12S first level awards 1 DP');
 assert.equal(doc.getElementById('skill-level-max-5').textContent, '23', '12S adds three levels to the 5S cap');
-assert.equal(skillState.skillUpgradeLevels.length, 33);
+assert.equal(skillState.skillUpgradeLevels.length, 35);
 const serializedSkillSave = JSON.parse(a.serializeState());
 assert.equal(serializedSkillSave.skill, skillState.skill.toString());
 assert.equal(serializedSkillSave.challengePower, '12');
@@ -1425,6 +1425,30 @@ assert(a.skillGainRate().eq(skillRateWithout32BelowMeter), 'the 32S multiplier i
 assert(!a.isValidSave({...skillSave, skillUpgradeLevels: [...skillState.skillUpgradeLevels.slice(0, 31), 2, 0]}), '32S levels above one are rejected');
 assert(!a.isValidSave({...skillSave, skillUpgradeLevels: [...skillState.skillUpgradeLevels.slice(0, 32), 2]}), '33S levels above one are rejected');
 assert(a.isValidSave({...expandedSkillSave, skillUpgradeLevels: [...skillState.skillUpgradeLevels], challengePower: skillState.challengePower.toString(), distance: skillState.distance.toString()}), '32S and 33S progress passes save validation');
+skillState.skillUpgradeLevels[31] = 1;
+assert(a.skillUpgradeReady(34), '32S unlocks 34S');
+assert.equal(a.skillUpgradeMax(34), 1, '34S is a one-time upgrade');
+assert(a.distanceSkillUpgradeDistanceCost(34).eq(a.D('8.8065e385')), '34S costs 1e20 Multiverses');
+skillState.distance = a.distanceSkillUpgradeDistanceCost(34);
+a.render();
+const challengePowerBefore34 = skillState.challengePower;
+doc.getElementById('buy-skill-34').click();
+assert.equal(skillState.skillUpgradeLevels[33], 1, '34S can be purchased');
+assert(skillState.distance.eq(0), '34S spends its Multiverse distance cost');
+assert(skillState.challengePower.eq(challengePowerBefore34.plus(1)), 'the first 34S level awards 1 DP');
+skillState.skill = a.D('20e9');
+skillState.distance = a.distanceSkillUpgradeDistanceCost(35);
+assert(a.skillUpgradeReady(35), '34S unlocks 35S');
+assert.equal(a.skillUpgradeMax(35), 25, '35S has a maximum level of 25');
+a.render();
+const challengePowerBefore35 = skillState.challengePower;
+doc.getElementById('buy-skill-35').click();
+assert.equal(skillState.skillUpgradeLevels[34], 1, '35S can be purchased');
+assert(skillState.skill.eq(0), '35S spends 20B Skill');
+assert(skillState.distance.eq(0), '35S spends 1e400 Multiverses');
+assert(skillState.challengePower.eq(challengePowerBefore35.plus(1)), 'the first 35S level awards 1 DP');
+assert.equal(a.distanceSkillLogBase(), 99, '35S reduces the 32S logarithm base by 1');
+assert(!a.isValidSave({...skillSave, skillUpgradeLevels: [...skillState.skillUpgradeLevels.slice(0, 34), 26]}), '35S levels above 25 are rejected');
 skillState.distance = a.D('1e6');
 a.render();
 assert.equal(doc.getElementById('distance-balance').textContent, '1 qm (1e-30 m)', 'the display switches to Quectometers at 1e-30 meters');
@@ -1484,7 +1508,7 @@ vm.runInContext('(function(){'+fs.readFileSync('break_eternity.js','utf8').repla
 vm.runInContext(source,smc);
 assert(smc.testAPI.state.challengePower.eq(3), 'loading a legacy save recalculates DP from distinct owned upgrades');
 assert.equal(smc.testAPI.state.skillUpgradeLevels[2], 50, 'legacy 3S levels above the cap are normalized');
-assert.equal(smc.testAPI.state.skillUpgradeLevels.length, 33, 'legacy Skill trees expand to include 33S');
+assert.equal(smc.testAPI.state.skillUpgradeLevels.length, 35, 'legacy Skill trees expand to include 35S');
 assert(smc.testAPI.state.distance.eq(1), 'legacy saves start Distance at one Planck length');
 assert.equal(skillMigration.window.document.getElementById('skill-level-max-3').textContent, '50', 'legacy saves show the finite 3S cap');
 const distanceMigration = new JSDOM(fs.readFileSync('index.html','utf8'), {url:'https://example.test',runScripts:'outside-only'});
