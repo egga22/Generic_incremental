@@ -14,7 +14,7 @@ let source = fs.readFileSync('game.js','utf8').replace("import Decimal from './b
 source += `
 globalThis.testAPI = {get state(){return state}, D, rate, saleGain, applyCurrencyGain, applyAlphaGain, epsilonGainRate, darkMatterRate, tickEpsilon, ascendanceGain, highPointUpgradeCost, highPointUpgradeReady, updateSectionOctahedrons, updateAlphaBouncyBall, ballPointGain, registerAlphaBallBounce, tickAlphaBallPoison, kirbyBonus, feedKirby, tokenReward, creditMultiplier, challengeExponent, challengeDuration, challengeGainMultiplier, resetAscendanceRun, resetCreditRun, runAutomations, runPresetResets, presetAllowsPurchase, isValidSave, serializeState, render, checkAchievements, recordFortuneRitual, spinFortune, bankFortune, fortuneUsed, fortuneCapacity, fortuneSegments, clearFortuneChain, updateFortuneProgress, unbuyUpgrade, refundUpgradeRows};`;
 vm.runInContext(source, context);
-vm.runInContext('Object.assign(testAPI, { formatGenTime, skillGainRate, distanceSkillMultiplier, genTimeGainRate, skillUpgradeCost, skillGenTimeCost, skillUpgradeMax, skillCyanUpgradeCost, skillUpgradeReady, buySkillUpgrade, startSkillFuel, tickSkill, creditPrestigeReward, performSkillPrestige, advanceDistance, distanceMilestoneStatus, distanceUpgradeCost, distanceMultiplierUpgradeCost, distanceTravelMultiplier, formatDistanceMultiplier, formatDistance });', context);
+vm.runInContext('Object.assign(testAPI, { formatGenTime, skillGainRate, distanceSkillMultiplier, skillFuelCooldownDuration, genTimeGainRate, skillUpgradeCost, skillGenTimeCost, skillUpgradeMax, skillCyanUpgradeCost, skillUpgradeReady, buySkillUpgrade, startSkillFuel, tickSkill, creditPrestigeReward, performSkillPrestige, advanceDistance, distanceMilestoneStatus, distanceUpgradeCost, distanceMultiplierUpgradeCost, distanceTravelMultiplier, formatDistanceMultiplier, formatDistance, DISTANCE_MILESTONES });', context);
 const a = context.testAPI, s = a.state, doc = dom.window.document;
 assert(a.isValidSave(JSON.parse(a.serializeState())), 'fresh save round trip');
 assert(a.isValidSave({balance:0,runEarned:0}), 'old save accepted');
@@ -1243,6 +1243,11 @@ skillState.skillFuelCooldown = 0; a.render(); doc.getElementById('fuel-button').
 assert.equal(skillState.skillFuelRemaining, 35, 'Fuel activation uses the upgraded duration');
 assert.equal(skillState.skillFuelCooldown, 120, 'Fuel activation uses the reduced cooldown');
 skillState.skillFuelRemaining = 0; skillState.skillFuelCooldown = 0; skillState.skill = a.D('1e200');
+skillState.kirbyUnlocked = true; skillState.sparkPrestiges = 1; skillState.kirbyAbility = 'spark';
+a.startSkillFuel();
+assert.equal(skillState.skillFuelCooldown, 96, 'Spark Kirby reduces Fuel cooldown by 20%');
+skillState.skillFuelRemaining = 0; skillState.skillFuelCooldown = 0;
+skillState.kirbyUnlocked = false; skillState.sparkPrestiges = 0; skillState.kirbyAbility = 'beam';
 assert.equal(a.skillUpgradeCost(25).toNumber(), 500000, '25S has a nonzero starting Skill cost');
 assert(a.skillUpgradeReady(25), '25S requires 24S');
 assert(!a.skillUpgradeReady(29), '29S remains locked until 25S is bought');
@@ -1435,12 +1440,29 @@ const distanceUnitMilestones = [
   ['1e36', '1 m (1e0 m)'], ['1e39', '1 km (1e3 m)'], ['1e42', '1 Mm (1e6 m)'],
   ['1e45', '1 Gm (1e9 m)'], ['1e48', '1 Tm (1e12 m)'], ['1e51', '1 Pm (1e15 m)'],
   ['3.09e52', '1 pc (3.09e16 m)'], ['3.09e61', '1 Gpc (3.09e25 m)'],
-  ['8.8065e62', '1 universe (8.81e26 m)'], ['8.8065e365', '1 multiverse (8.81e329 m)']
+  ['8.8065e62', '1 universe (8.81e26 m)'], ['8.8065e365', '1 multiverse (8.81e329 m)'],
+  ['8.8065e668', '1 megaverse (8.81e632 m)'], ['8.8065e971', '1 gigaverse (8.81e935 m)'],
+  ['8.8065e30059', '1 omniverse (8.81e30023 m)']
 ];
 for (const [planckLengths, display] of distanceUnitMilestones) {
   skillState.distance = a.D(planckLengths);
   assert.equal(a.formatDistance(), display, `Distance uses the correct unit at ${planckLengths} Planck lengths`);
 }
+const addedDistanceMilestones = a.DISTANCE_MILESTONES.slice(19);
+assert.equal(addedDistanceMilestones.length, 98, '98 new scales follow the Multiverse');
+assert.deepEqual(
+  Array.from(addedDistanceMilestones.slice(0, 11), milestone => milestone.name),
+  ['Megaverse', 'Gigaverse', 'Teraverse', 'Petaverse', 'Hexaverse', 'Heptaverse', 'Octaverse', 'Nonaverse', 'Decaverse', 'Undecaverse', 'Dodecaverse']
+);
+assert.equal(addedDistanceMilestones.at(-1).name, 'Omniverse', 'the 100th scale is the Omniverse');
+for (let index = 1; index < addedDistanceMilestones.length; index += 1) {
+  const current = addedDistanceMilestones[index];
+  const previous = addedDistanceMilestones[index - 1];
+  assert.equal(Number(current.planckLengths.split('e')[1]) - Number(previous.planckLengths.split('e')[1]), 303, 'each new scale is 10^303 times the previous scale');
+  assert.equal(Number(current.meters.split('e')[1]) - Number(previous.meters.split('e')[1]), 303, 'each new meter scale is 10^303 times the previous scale');
+}
+skillState.distance = a.D('1e30060');
+assert.equal(a.distanceMilestoneStatus().current, 'Beyond the Omniverse');
 const distanceSaveSnapshot = JSON.parse(a.serializeState());
 assert.equal(distanceSaveSnapshot.distance, skillState.distance.toString(), 'Distance progress is included in serialized saves');
 assert(a.isValidSave({...expandedSkillSave, distance: distanceSaveSnapshot.distance, skillUpgradeLevels: [...skillState.skillUpgradeLevels], challengePower: skillState.challengePower.toString()}), 'Distance progress passes save validation');

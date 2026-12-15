@@ -12,6 +12,11 @@ const GARBAGE_COST = '1e900';
 const MAINLINE_SOFT_CAP = '1e1000';
 const GEN_TIME_YEAR_SECONDS = 365 * 24 * 60 * 60;
 const GEN_TIME_EON_YEARS = 1e9;
+const MULTIVERSE_PLANCK_EXPONENT = 365;
+const MULTIVERSE_METERS_EXPONENT = 329;
+const DISTANCE_SCALE_EXPONENT_STEP = 303;
+const MULTIVERSE_PLANCK_LENGTHS = `8.8065e${MULTIVERSE_PLANCK_EXPONENT}`;
+const MULTIVERSE_METERS = `8.8065e${MULTIVERSE_METERS_EXPONENT}`;
 const SKILL_UPGRADE_MAX = [1, 20, 50, 99, 20, 1, 30, 1, 3, 8, 1, 30, 1, 1, 1, 1, 1, 1, 1, 1, 20, 5, 60, 1, 10, 1, 3, 1, 1, 50, 50, 1, 1];
 const SKILL_UPGRADE_LOAD_MAX = [1, 160, 50, 99, 110, 1, 30, 1, 3, 8, 1, 30, 1, 1, 1, 1, 1, 1, 1, 1, 20, 5, 60, 1, 10, 1, 3, 1, 1, 50, 50, 1, 1];
 const MAINLINE_CURRENCIES = {
@@ -19,6 +24,26 @@ const MAINLINE_CURRENCIES = {
 };
 const CURRENCY_KEYS = ['balance', 'runEarned', 'lifetime', 'tokens', 'credits', 'data', 'cubeClicks', 'alpha', 'ascendance', 'darkMatter', 'darkMatterCoinBoost', 'spark', 'fishPoints', 'ballPoints', 'fortuneBase', 'blackjackStake', 'epsilon', 'skill', 'challengePower', 'distance'];
 const D = value => value instanceof Decimal ? value : new Decimal(value ?? 0);
+const DISTANCE_SCALE_NAMES = [
+  'Megaverse', 'Gigaverse', 'Teraverse', 'Petaverse', 'Hexaverse', 'Heptaverse',
+  'Octaverse', 'Nonaverse', 'Decaverse', 'Undecaverse', 'Dodecaverse'
+];
+function distanceScalePrefix(number) {
+  if (number >= 13 && number <= 19) return `${['Tri', 'Tetra', 'Penta', 'Hexa', 'Hepta', 'Octa', 'Nona'][number - 13]}deca`;
+  if (number === 20) return 'Icos';
+  if (number >= 21 && number <= 29) return ['Henicos', 'Docos', 'Tricos', 'Tetracos', 'Pentacos', 'Hexacos', 'Heptacos', 'Octacos', 'Nonacos'][number - 21];
+  const tens = Math.floor(number / 10) * 10;
+  const tensPrefix = { 30: 'Triaconta', 40: 'Tetraconta', 50: 'Pentaconta', 60: 'Hexaconta', 70: 'Heptaconta', 80: 'Octaconta', 90: 'Nonaconta' }[tens];
+  if (number % 10 === 0) return tensPrefix;
+  const unitsPrefix = ['Hen', 'Do', 'Tri', 'Tetra', 'Penta', 'Hexa', 'Hepta', 'Octa', 'Nona'][number % 10 - 1];
+  return `${unitsPrefix}${tensPrefix.toLowerCase()}`;
+}
+function distanceScaleName(ordinal) {
+  if (ordinal <= 2 + DISTANCE_SCALE_NAMES.length) return DISTANCE_SCALE_NAMES[ordinal - 3];
+  if (ordinal === 100) return 'Omniverse';
+  const prefix = distanceScalePrefix(ordinal - 1);
+  return `${prefix}${prefix.endsWith('s') ? 'averse' : 'verse'}`;
+}
 const DISTANCE_MILESTONES = [
   { planckLengths: '1e6', name: 'Quectometer', symbol: 'qm', meters: '1e-30' },
   { planckLengths: '1e9', name: 'Rontometer', symbol: 'rm', meters: '1e-27' },
@@ -38,8 +63,18 @@ const DISTANCE_MILESTONES = [
   { planckLengths: '3.09e52', name: 'Parsec', symbol: 'pc', meters: '3.09e16' },
   { planckLengths: '3.09e61', name: 'Gigaparsec', symbol: 'Gpc', meters: '3.09e25' },
   { planckLengths: '8.8065e62', name: 'Universe', symbol: 'universes', meters: '8.8065e26' },
-  { planckLengths: '8.8065e365', name: 'Multiverse', symbol: 'multiverses', meters: '8.8065e329' }
+  { planckLengths: MULTIVERSE_PLANCK_LENGTHS, name: 'Multiverse', symbol: 'multiverses', meters: MULTIVERSE_METERS }
 ];
+for (let ordinal = 3; ordinal <= 100; ordinal += 1) {
+  const name = distanceScaleName(ordinal);
+  const exponent = DISTANCE_SCALE_EXPONENT_STEP * (ordinal - 2);
+  DISTANCE_MILESTONES.push({
+    planckLengths: `8.8065e${MULTIVERSE_PLANCK_EXPONENT + exponent}`,
+    name,
+    symbol: `${name.toLowerCase()}s`,
+    meters: `8.8065e${MULTIVERSE_METERS_EXPONENT + exponent}`
+  });
+}
 function upgradeLevelMax() { return BASE_MAX_UPGRADE_LEVEL + (state?.cyan15Bought ? 250 : 0); }
 const lt = (a, b) => D(a).lt(b);
 const lte = (a, b) => D(a).lte(b);
@@ -286,13 +321,13 @@ function skillUpgradeMax(index) {
 }
 function distanceUpgradeCost(level = state.skillUpgradeLevels[29]) { return D(10).pow(level); }
 function distanceMultiplierUpgradeCost(level = state.skillUpgradeLevels[30]) {
-  return D(DISTANCE_MILESTONES.at(-1).planckLengths).times(D(10).pow(level));
+  return D(MULTIVERSE_PLANCK_LENGTHS).times(D(10).pow(level));
 }
 function distanceSkillUpgradeCost(index) {
   return index === 32 ? D('1e9') : D('750e6');
 }
 function distanceSkillUpgradeDistanceCost(index) {
-  return index === 33 ? D(DISTANCE_MILESTONES.at(-1).planckLengths).times(100) : D(0);
+  return index === 33 ? D(MULTIVERSE_PLANCK_LENGTHS).times(100) : D(0);
 }
 function distanceTravelMultiplier(travelLevel = state.skillUpgradeLevels[29], doublingLevel = state.skillUpgradeLevels[30]) {
   return D(1).plus(D(travelLevel).times(.2)).times(D(2).pow(doublingLevel));
@@ -328,7 +363,7 @@ function skillUpgradeEffect(index) {
   if (index === 20) return 'Fuel multiplies Skill and GenTime gain by ×10';
   if (index === 21) return `Fuel duration: ${skillFuelDuration()} seconds`;
   if (index === 22) return `Skill gain: ×${D(2).pow(state.skillUpgradeLevels[21]).toString()}`;
-  if (index === 23) return `Fuel cooldown: ${Math.max(1, 180 - state.skillUpgradeLevels[22])} seconds`;
+  if (index === 23) return `Fuel cooldown: ${skillFuelCooldownDuration()} seconds`;
   if (index === 24) return `Base Skill rate: +${state.challengePower.times(1.5 * state.skillUpgradeLevels[23])} Skill/sec before debuff`;
   if (index === 25) return `Fuel multiplies Skill and GenTime gain by ×${skillFuelMultiplier()}`;
   if (index === 26) return 'GenTime gain: raised to the power of 1.1';
@@ -351,12 +386,16 @@ function distanceMilestoneStatus() {
     };
   }
   return gt(state.distance, DISTANCE_MILESTONES.at(-1).planckLengths)
-    ? { current: 'Beyond the Multiverse', next: 'Keep going beyond the Multiverse' }
-    : { current, next: 'Multiverse milestone reached' };
+    ? { current: 'Beyond the Omniverse', next: 'Keep going beyond the Omniverse' }
+    : { current, next: `${current} milestone reached` };
 }
 function formatDistanceMeters(meters) {
   const distanceInMeters = D(meters);
-  return distanceInMeters.eq(0) ? '0' : distanceInMeters.toExponential(2).replace(/\.?0+e/, 'e').replace(/e\+/g, 'e');
+  if (distanceInMeters.eq(0)) return '0';
+  if (distanceInMeters.layer === 1 && Math.abs(distanceInMeters.e) >= 10000) {
+    return `${distanceInMeters.m.toFixed(2).replace(/\.?0+$/, '')}e${distanceInMeters.e}`;
+  }
+  return distanceInMeters.toExponential(2).replace(/\.?0+e/, 'e').replace(/e\+/g, 'e');
 }
 function distanceUnit(value) {
   let unit = { planckLengths: '1', symbol: 'Planck Length', meters: '1e-36' };
@@ -369,10 +408,10 @@ function distanceUnit(value) {
 function formatDistanceAmount(value) {
   const unit = distanceUnit(value);
   const amount = D(value).div(unit.planckLengths);
-  const symbol = unit.symbol === 'universes' ? amount.eq(1) ? 'universe' : 'universes'
-    : unit.symbol === 'multiverses' ? amount.eq(1) ? 'multiverse' : 'multiverses'
-      : unit.symbol === 'Planck Length' && !amount.eq(1) ? 'Planck Lengths' : unit.symbol;
-  return `${fmt(amount)} ${symbol}`;
+  const formattedAmount = fmt(amount);
+  const symbol = unit.symbol.endsWith('verses') && formattedAmount === '1' ? unit.symbol.slice(0, -1)
+    : unit.symbol === 'Planck Length' && !amount.eq(1) ? 'Planck Lengths' : unit.symbol;
+  return `${formattedAmount} ${symbol}`;
 }
 function formatDistance() {
   const unit = distanceUnit(state.distance);
@@ -426,10 +465,14 @@ function genTimeGainRate(fuelActive = false) {
     .pow(D(1.1).pow(levels[25]).times(D(1.025).pow(levels[27])));
 }
 function skillFuelDuration() { return (state.skillUpgradeLevels[17] > 0 ? 15 : 10) + state.skillUpgradeLevels[20]; }
+function skillFuelCooldownDuration() {
+  const cooldown = Math.max(1, 180 - state.skillUpgradeLevels[22]);
+  return cooldown * (kirbyBonus('spark') > 1 ? .8 : 1);
+}
 function startSkillFuel() {
   if (!state.skillUpgradeLevels[12] || state.skillFuelRemaining > 0 || state.skillFuelCooldown > 0) return;
   state.skillFuelRemaining = skillFuelDuration();
-  state.skillFuelCooldown = Math.max(1, 180 - state.skillUpgradeLevels[22]);
+  state.skillFuelCooldown = skillFuelCooldownDuration();
   toast('Fuel activated');
   render(); save();
 }
@@ -2920,7 +2963,7 @@ function installSkillInterface() {
     ['Difficulty study', 'Add your current DP as Skill per second before the Skill debuff.', '50'],
     ['Debuff tuning', 'Increase the Skill debuff by 0.01 per level, up to 1.00×.', '99'],
     ['Practice capacity', 'Increase the maximum level of 2S by 2 per level.', '20'],
-    ['Small Dodecahedron', 'Unlock a Small Dodecahedron. Hover over it to double Skill gain.', '1'],
+    ['Are you sure that isn`t a heptagon?', 'Unlock a Small Dodecahedron. Hover over it to double Skill gain.', '1'],
     ['Focused practice', 'Add 5 Skill per second before the Skill debuff per level.', '30'],
     ['Generic Stopwatch', 'Unlock the stopwatch. GenTime increases by one second per second.', '1'],
     ['Skill multiplier', 'Multiply Skill gain by 1.2 per level.', '3'],
