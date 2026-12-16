@@ -292,6 +292,10 @@ input, textarea, select {
             <p id="casino-result" role="status" aria-live="polite">Choose a stake and a game.</p>
           </section>
           <span id="alpha-bouncy-ball" hidden aria-hidden="true"></span>
+          <article class="upgrade alpha-upgrade locked" id="upgrade-alpha-trian">
+            <div><h3>15α. Third Option Theory</h3><p>Unlocks Trian mode in the theme setting.</p><div class="effect">Adds the Trian theme option</div></div>
+            <button id="buy-alpha-trian" type="button" disabled>33.3M α</button>
+          </article>
         </div>
         <div id="darkmatter-upgrades" hidden w-tid="479">
           <article class="upgrade dark-upgrade locked" id="upgrade-darkmatter-1" w-tid="481"><div w-tid="483"><h3 w-tid="485">−1. First contact</h3><p w-tid="487">Begin generating <span data-matter-name>Dark Matter</span>.</p><div class="effect" w-tid="489">+0.1 ⊠ / sec</div></div><button id="buy-darkmatter-1" type="button" disabled w-tid="491">Free</button></article>
@@ -534,7 +538,13 @@ input, textarea, select {
       </section>
       <details id="more-menu">
         <summary>More</summary>
-        <label class="theme-switch"><input id="theme-toggle" type="checkbox" role="switch"> Dark mode</label>
+        <label class="theme-switch" for="theme-toggle">Theme
+          <select id="theme-toggle">
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+            <option value="trian" hidden>Trian</option>
+          </select>
+        </label>
         <label class="theme-switch"><input id="copyright-mode" type="checkbox" role="switch"> Copyright mode</label>
         <p>Hides the copy companion and disables all of his effects and interactions. Saved companion progress is kept.</p>
         <button type="button" id="export-save">Export save</button>

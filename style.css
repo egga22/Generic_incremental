@@ -100,6 +100,7 @@ body.dark-screen .section-submenu { background: #090909; border-color: #444; }
 .theme-switch input:checked::before { transform: translateX(14px); }
 body.dark-screen #more-menu { color: #bbb; }
 body.dark-screen { color-scheme: dark; }
+body.trian-screen { background: #008000; color: #fff; color-scheme: light; }
 body.dark-screen :is(header span, .prestige p, .prestige span, .challenge span, .pyramid-note) { color: #bbb; }
 body.dark-screen :is(.toast, #run-upgrades .upgrade:not(.zero-upgrade), .cube-summary, .pyramid-summary) {
   background: #111;
@@ -115,6 +116,7 @@ body.light-matter-screen .dark-upgrade :is(h3, p, .effect) { color: #171717; }
 body.light-matter-screen .dark-upgrade button { background: #fff; color: #171717; }
 body.light-matter-screen .dark-upgrade button:not(:disabled):hover { background: #eee; }
 body.light-matter-screen .dark-upgrade button:disabled { background: #f7f7f7; color: #666; }
+.theme-switch select { margin-left: 4px; }
 
 #deep-settings {
   --settings-border: #e2e2e2;
