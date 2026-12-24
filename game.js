@@ -17,8 +17,8 @@ const MULTIVERSE_METERS_EXPONENT = 329;
 const DISTANCE_SCALE_EXPONENT_STEP = 303;
 const MULTIVERSE_PLANCK_LENGTHS = `8.8065e${MULTIVERSE_PLANCK_EXPONENT}`;
 const MULTIVERSE_METERS = `8.8065e${MULTIVERSE_METERS_EXPONENT}`;
-const SKILL_UPGRADE_MAX = [1, 20, 50, 99, 20, 1, 30, 1, 3, 8, 1, 30, 1, 1, 1, 1, 1, 1, 1, 1, 20, 5, 60, 1, 10, 1, 3, 1, 1, 50, 50, 1, 1, 1, 25, 1, 1];
-const SKILL_UPGRADE_LOAD_MAX = [1, 160, 50, 99, 110, 1, 30, 1, 3, 8, 1, 30, 1, 1, 1, 1, 1, 1, 1, 1, 20, 5, 60, 1, 10, 1, 3, 1, 1, 50, 50, 1, 1, 1, 25, 1, 1];
+const SKILL_UPGRADE_MAX = [1, 20, 50, 99, 20, 1, 30, 1, 3, 8, 1, 30, 1, 1, 1, 1, 1, 1, 1, 1, 20, 5, 60, 1, 10, 1, 3, 1, 1, 50, 50, 1, 1, 1, 25, 1, 1, 1];
+const SKILL_UPGRADE_LOAD_MAX = [1, 160, 50, 99, 110, 1, 30, 1, 3, 8, 1, 30, 1, 1, 1, 1, 1, 1, 1, 1, 20, 5, 60, 1, 10, 1, 3, 1, 1, 50, 50, 1, 1, 1, 25, 1, 1, 1];
 const MAINLINE_CURRENCIES = {
   points: 'balance', tokens: 'tokens', credits: 'credits', data: 'data', spark: 'spark', ascendance: 'ascendance'
 };
@@ -123,7 +123,7 @@ Object.assign(initialState, {
   sparkCharge: 0, sparkBurstUntil: 0, sparkBurstPower: 1,
   automationPresets: ['off', 'off'], automationSeconds: [30, 60],
   automationReserve: [10, 10], automationLastReset: [0, 0],
-  skillUnlocked: false, totalSkillPrestiges: 0, skillUpgradeLevels: Array(37).fill(0),
+  skillUnlocked: false, totalSkillPrestiges: 0, skillUpgradeLevels: Array(38).fill(0),
   skill: 0, challengePower: 0, genTime: 0, skillFuelRemaining: 0, skillFuelCooldown: 0, distance: 1,
   skillCyanSquareCounts: Array(3).fill(0)
 });
@@ -215,7 +215,8 @@ state.epsilonOctahedronTimer = Number.isFinite(savedState.epsilonOctahedronTimer
 state.sectionOctahedrons = Array.isArray(savedState.sectionOctahedrons) && savedState.sectionOctahedrons.length <= 30 && savedState.sectionOctahedrons.every(id => typeof id === 'string' && /^upgrade-[a-z0-9-]{1,80}$/.test(id)) ? savedState.sectionOctahedrons : [];
 state.sectionOctahedronTimer = Number.isFinite(savedState.sectionOctahedronTimer) && savedState.sectionOctahedronTimer >= 0 && savedState.sectionOctahedronTimer < 5 ? savedState.sectionOctahedronTimer : 0;
 state.priceOrigins ||= {};
-state.skillUpgradeLevels = Array.from({ length: 37 }, (_, i) => Math.max(0, Math.min(SKILL_UPGRADE_LOAD_MAX[i], Math.floor(Number(savedState.skillUpgradeLevels?.[i]) || 0))));
+state.skillUpgradeLevels = Array.from({ length: 38 }, (_, i) => Math.max(0, Math.min(SKILL_UPGRADE_LOAD_MAX[i], Math.floor(Number(savedState.skillUpgradeLevels?.[i]) || 0))));
+if (!cubeTargetAvailable(state.cubeTarget)) state.cubeTarget = 'points';
 state.skillCyanSquareCounts = Array.from({ length: 3 }, (_, i) => Math.max(0, Math.min(4, Math.floor(Number(savedState.skillCyanSquareCounts?.[i]) || 0))));
 state.skillUpgradeLevels[1] = Math.min(state.skillUpgradeLevels[1], 20 + state.skillUpgradeLevels[4] * 2);
 state.skillUpgradeLevels[4] = Math.min(state.skillUpgradeLevels[4], 20 + state.skillUpgradeLevels[11] * 3);
@@ -329,11 +330,13 @@ function distanceSkillUpgradeCost(index, level = state.skillUpgradeLevels[index 
   if (index === 36) return D(0);
   if (index === 34) return D(0);
   if (index === 37) return D('250e12');
+  if (index === 38) return D(0);
   return index === 32 ? D('1e9') : D('750e6');
 }
 function distanceSkillUpgradeDistanceCost(index, level = state.skillUpgradeLevels[index - 1]) {
   if (index === 36) return D(MULTIVERSE_PLANCK_LENGTHS).times(D(10).pow(1000 + DISTANCE_SCALE_EXPONENT_STEP * 5));
   if (index === 37) return D('1e10036');
+  if (index === 38) return D('1e12536');
   if (index === 34) return D(MULTIVERSE_PLANCK_LENGTHS).times(D('1e20'));
   if (index === 35) return D(MULTIVERSE_PLANCK_LENGTHS).times(D('1e400')).times(D(20).pow(level));
   return index === 33 ? D(MULTIVERSE_PLANCK_LENGTHS).times(100) : D(0);
@@ -346,6 +349,7 @@ function formatDistanceMultiplier(travelLevel = state.skillUpgradeLevels[29], do
 }
 function skillUpgradeReady(index) {
   if (index === 1) return true;
+  if (index === 38) return state.skillUpgradeLevels[35] > 0 && state.cubeUnlocked;
   const prerequisite = { 2: 1, 3: 2, 4: 3, 5: 3, 6: 4, 7: 6, 8: 7, 9: 8, 10: 8, 11: 10, 12: 11, 13: 12, 14: 13, 15: 14, 16: 15, 17: 16, 18: 17, 19: 18, 20: 19, 21: 18, 22: 19, 23: 21, 24: 22, 25: 24, 26: 25, 27: 25, 28: 25, 29: 25, 30: 29, 31: 30, 32: 31, 33: 32, 34: 32, 35: 34, 36: 35, 37: 36 }[index];
   return state.skillUpgradeLevels[prerequisite - 1] > 0;
 }
@@ -387,6 +391,7 @@ function skillUpgradeEffect(index) {
   if (index === 35) return `32S logarithm base: ${distanceSkillLogBase()}`;
   if (index === 36) return `Distance gain: ×${state.skillUpgradeLevels[35] ? state.challengePower : 1} DP`;
   if (index === 37) return `Travel button Distance gain: ×${state.skillUpgradeLevels[36] ? state.challengePower : 1} DP`;
+  if (index === 38) return `Cube multiplier: ×${cubeMultiplier('distance')} Travel button Distance gain`;
   return '';
 }
 function distanceMilestoneStatus() {
@@ -437,7 +442,8 @@ function advanceDistance() {
   const fuelMultiplier = state.skillUpgradeLevels[33] > 0 && state.skillFuelRemaining > 0 ? skillFuelMultiplier() : 1;
   const dpMultiplier = state.skillUpgradeLevels[35] > 0 ? state.challengePower : D(1);
   const travelDpMultiplier = state.skillUpgradeLevels[36] > 0 ? state.challengePower : D(1);
-  state.distance = startingDistance.times(distanceTravelMultiplier()).times(fuelMultiplier).times(dpMultiplier).times(travelDpMultiplier);
+  const cubeMultiplierValue = state.skillUpgradeLevels[37] > 0 ? cubeMultiplier('distance') : D(1);
+  state.distance = startingDistance.times(distanceTravelMultiplier()).times(fuelMultiplier).times(dpMultiplier).times(travelDpMultiplier).times(cubeMultiplierValue);
   render(); save();
 }
 function distanceSkillLogBase() {
@@ -507,7 +513,7 @@ function tickSkill(elapsed) {
   state.skillFuelCooldown = Math.max(0, state.skillFuelCooldown - elapsed);
 }
 function buySkillUpgrade(index) {
-  if (!Number.isInteger(index) || index < 1 || index > 37 || !state.skillUnlocked || !skillUpgradeReady(index) || state.skillUpgradeLevels[index - 1] >= skillUpgradeMax(index)) return;
+  if (!Number.isInteger(index) || index < 1 || index > 38 || !state.skillUnlocked || !skillUpgradeReady(index) || state.skillUpgradeLevels[index - 1] >= skillUpgradeMax(index)) return;
   if (index === 30) {
     const cost = distanceUpgradeCost();
     if (lt(state.distance, cost)) return;
@@ -518,7 +524,7 @@ function buySkillUpgrade(index) {
     render(); save();
     return;
   }
-  if (index >= 32 && index <= 37) {
+  if (index >= 32 && index <= 38) {
     const skillCost = distanceSkillUpgradeCost(index);
     const distanceCost = distanceSkillUpgradeDistanceCost(index);
     if (lt(state.skill, skillCost) || lt(state.distance, distanceCost)) return;
@@ -1176,7 +1182,7 @@ function tokenReward() {
   return softenGain(applyCurrencyGain(rewardMultiplier), 'tokens').times(kirbyBonus('mirror')).times(expeditionMultiplier(1));
 }
 function cubeMultiplier(target) {
-  const unlocked = state.cubeUnlocked && (target === 'ascendance' ? state.ascCubeAscendance : target === 'alpha' ? state.ascCubeAlpha : true);
+  const unlocked = state.cubeUnlocked && (target === 'distance' ? state.skillUpgradeLevels[37] > 0 : target === 'ascendance' ? state.ascCubeAscendance : target === 'alpha' ? state.ascCubeAlpha : true);
   return unlocked && state.cubeTarget === target ? D(state.cubeLevel).max(1) : D(1);
 }
 function cubeClickPower() { return 2 ** state.ascCubePowerLevel; }
@@ -2255,6 +2261,7 @@ function render() {
   document.querySelector('#cyan-15-max').textContent = upgradeLevelMax();
   document.querySelector('.cube-target[data-target="ascendance"]').hidden = !state.ascCubeAscendance;
   document.querySelector('.cube-target[data-target="alpha"]').hidden = !state.ascCubeAlpha;
+  document.querySelector('.cube-target[data-target="distance"]').hidden = !state.skillUpgradeLevels[37];
 
   const printer = document.querySelector('#buy-printer');
   printer.disabled = state.printer;
@@ -2348,7 +2355,7 @@ function render() {
   document.querySelector('#skill-level-31').textContent = distanceDoublingLevel;
   document.querySelector('#skill-level-max-31').textContent = distanceDoublingMax;
   document.querySelector('#skill-effect-31').textContent = skillUpgradeEffect(31);
-  for (const index of [32, 33, 34, 35, 36, 37]) {
+  for (const index of [32, 33, 34, 35, 36, 37, 38]) {
     const level = state.skillUpgradeLevels[index - 1];
     const skillCost = distanceSkillUpgradeCost(index);
     const distanceCost = distanceSkillUpgradeDistanceCost(index);
@@ -2358,7 +2365,7 @@ function render() {
     button.disabled = !state.skillUnlocked || !ready || maxed || lt(state.skill, skillCost) || lt(state.distance, distanceCost);
     button.textContent = maxed ? 'MAX LEVEL' : [
       skillCost.gt(0) ? `${fmt(skillCost)} Skill` : '',
-      distanceCost.gt(0) ? index === 36 ? '1e1000 Hexaverses' : index === 37 ? '1e10000 m' : formatDistanceAmount(distanceCost) : ''
+      distanceCost.gt(0) ? index === 36 ? '1e1000 Hexaverses' : index === 37 ? '1e10000 m' : index === 38 ? '1e12500 m' : formatDistanceAmount(distanceCost) : ''
     ].filter(Boolean).join(' · ');
     document.querySelector(`#upgrade-skill-${index}`).classList.toggle('locked', !ready);
     document.querySelector(`#skill-level-${index}`).textContent = level;
@@ -3112,6 +3119,10 @@ function installSkillInterface() {
         <div><h4>37S. Difficulty travel</h4><p>Requires 36S. Multiplies Distance gained from the Travel button by DP. Costs 250T Skill and 1e10000 meters.</p><div class="effect">First level: <span class="challenge-power">+1 DP</span> · <span id="skill-effect-37">Travel button Distance gain: ×1 DP</span> · Level <span id="skill-level-37">0</span> / <span id="skill-level-max-37">1</span></div></div>
         <button id="buy-skill-37" type="button" disabled></button>
       </article>
+      <article id="upgrade-skill-38" class="upgrade distance-upgrade locked">
+        <div><h4>38S. Cubic travel</h4><p>Requires 36S and 4C. Lets The Cube multiply Distance gained from the Travel button. Costs 1e12500 meters.</p><div class="effect">First level: <span class="challenge-power">+1 DP</span> · <span id="skill-effect-38">Cube multiplier: ×1 Travel button Distance gain</span> · Level <span id="skill-level-38">0</span> / <span id="skill-level-max-38">1</span></div></div>
+        <button id="buy-skill-38" type="button" disabled></button>
+      </article>
     </section>`;
   document.querySelector('#data-upgrades').before(skillPanel);
   const dodecahedron = document.querySelector('#small-dodecahedron');
@@ -3848,7 +3859,7 @@ function runPresetResets(now) {
     if (ready && now - state.automationLastReset[layer] >= interval) (layer ? performCreditPrestige : performTokenPrestige)();
   });
 }
-function cubeTargetAvailable(target) { return state.cubeUnlocked && (target === 'ascendance' ? state.ascCubeAscendance : target === 'alpha' ? state.ascCubeAlpha : ['points', 'tokens', 'credits'].includes(target)); }
+function cubeTargetAvailable(target) { return state.cubeUnlocked && (target === 'distance' ? state.skillUpgradeLevels[37] > 0 : target === 'ascendance' ? state.ascCubeAscendance : target === 'alpha' ? state.ascCubeAlpha : ['points', 'tokens', 'credits'].includes(target)); }
 function loadoutSlots() { return state.totalAscendances >= 3 ? 3 : state.totalAscendances >= 1 ? 2 : 1; }
 const expansionPanel = document.createElement('section');
 expansionPanel.id = 'expansion-panel';
@@ -4027,7 +4038,7 @@ function isValidSave(snapshot) {
     }
     if (key === 'skillUpgradeLevels') {
       const legacyMax = [1, 10, 2, 10, 10, 10, 10, 10, 10, 10];
-      if (!Array.isArray(value) || ![10, 12, 20, 24, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37].includes(value.length)) return false;
+      if (!Array.isArray(value) || ![10, 12, 20, 24, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38].includes(value.length)) return false;
       const maxLevels = value.length === 10 ? legacyMax : SKILL_UPGRADE_MAX;
       return value.every((level, index) => Number.isSafeInteger(level) && level >= 0
         && level <= (value.length !== 10 && index === 2 ? Number.MAX_SAFE_INTEGER : maxLevels[index]))
@@ -4096,7 +4107,7 @@ function isValidSave(snapshot) {
     if (key === 'fortuneLast') return ['', 'blank'].includes(value) || Object.hasOwn(FORTUNE_WEDGES, value);
     if (key === 'icosahedronResult') return typeof value === 'string' && value.length <= 300;
     if (key === 'fortuneResult') return typeof value === 'string' && value.length <= 200;
-    if (key === 'cubeLoadouts') return Array.isArray(value) && value.length === 3 && value.every(v => ['', 'points', 'tokens', 'credits', 'ascendance', 'alpha'].includes(v));
+    if (key === 'cubeLoadouts') return Array.isArray(value) && value.length === 3 && value.every(v => ['', 'points', 'tokens', 'credits', 'ascendance', 'alpha', 'distance'].includes(v));
     if (key === 'researchBranch') return ['none', 'production', 'resets', 'automation'].includes(value);
     if (key === 'researchLevel') return Number.isInteger(value) && value >= 0 && value <= 5;
     if (key === 'completedCombos') return Array.isArray(value) && value.every(v => v.includes('+') && Object.hasOwn(challengeNames, v));
@@ -4110,7 +4121,7 @@ function isValidSave(snapshot) {
       return isSaveObject(value) && Object.values(value).every(n => Number.isFinite(n) && n >= 0);
     }
     if (key === 'activeChallenge') return value === '' || Object.hasOwn(challengeNames, value);
-    if (key === 'cubeTarget') return ['points', 'tokens', 'credits', 'ascendance', 'alpha'].includes(value);
+    if (key === 'cubeTarget') return ['points', 'tokens', 'credits', 'ascendance', 'alpha', 'distance'].includes(value);
     if (key === 'completedChallenges') return Array.isArray(value) && value.every(id => Object.hasOwn(challengeNames, id));
     if (Array.isArray(fallback)) {
       return Array.isArray(value) && value.every(item => typeof item === typeof fallback[0]
