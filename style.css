@@ -178,6 +178,35 @@ body.dark-screen .distance-upgrade {
 }
 body.dark-screen .distance-upgrade p { color: #bbb; }
 
+.boss-upgrade {
+  background: linear-gradient(110deg, #fff9ee, #fff4f7 35%, #f5f3ff 68%, #f0fff4);
+  border-color: #c7a9ca;
+  color: #493650;
+}
+.boss-upgrade h4 { color: #633d69; }
+.boss-upgrade p,.boss-upgrade .effect { color: #594c5d; }
+.boss-upgrade-label {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 6px;
+  border: 1px solid #c7a9ca;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #fff0cf, #ffe8f2 38%, #eeeaff 72%, #e6f8e8);
+  color: #67436b;
+  font-size: 10px;
+  vertical-align: 1px;
+}
+.boss-upgrade button {
+  min-width: 250px;
+  max-width: 280px;
+  white-space: normal;
+  line-height: 1.35;
+}
+@media(max-width:520px) {
+  .boss-upgrade { flex-direction: column; align-items: stretch; }
+  .boss-upgrade button { min-width: 0; max-width: none; width: 100%; }
+}
+
 #deep-settings::backdrop { background: #0008; }
 
 .deep-settings-header {
