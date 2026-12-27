@@ -207,6 +207,14 @@ input, textarea, select {
             <div><h3>14α. The Back Hallway</h3><p>Requires 13α. Enter a cramped maze that should not exist behind the foundry.</p><div class="effect">A doorway opens · find 1αm, 2αm, and more</div></div>
             <button id="buy-alpha-maze" type="button" disabled>1000 α</button>
           </article>
+          <article class="upgrade alpha-upgrade locked" id="upgrade-alpha-hats">
+            <div><h3>15α. Hat economy</h3><p>Requires 2α. Every upgrade gets a tiny top hat. This is a serious investment in headwear.</p><div class="effect">🎩 +1 hat per upgrade card</div></div>
+            <button id="buy-alpha-hats" type="button" disabled>150 α</button>
+          </article>
+          <article class="upgrade alpha-upgrade locked" id="upgrade-alpha-rounded-buttons">
+            <div><h3>16α. Roundabout controls</h3><p>Requires 2α. Makes buttons round. They still go exactly where you click.</p><div class="effect">Round buttons · unchanged functionality</div></div>
+            <button id="buy-alpha-rounded-buttons" type="button" disabled>250 α</button>
+          </article>
           <section id="alpha-maze" hidden aria-labelledby="alpha-maze-title">
             <h3 id="alpha-maze-title">The Back Hallway</h3>
             <p id="alpha-maze-help">Use WASD or the arrow keys. You are the white dot. The dim outline is a wall.</p>
@@ -482,7 +490,7 @@ input, textarea, select {
             </div>
           </div>
           <div class="cube-targets" aria-label="Choose what The Cube multiplies" w-tid="1007">
-            <button class="cube-target active" data-target="points" type="button" w-tid="1009">Points</button><button class="cube-target" data-target="tokens" type="button" w-tid="1011">Tokens</button><button class="cube-target" data-target="credits" type="button" w-tid="1013">Credits</button><button class="cube-target" data-target="ascendance" type="button" hidden w-tid="1015">ᛥ</button><button class="cube-target" data-target="alpha" type="button" hidden w-tid="1017">α</button><button class="cube-target" data-target="distance" type="button" hidden>Distance</button><button class="cube-target" data-target="skill" type="button" hidden>Skill</button>
+            <button class="cube-target active" data-target="points" type="button" w-tid="1009">Points</button><button class="cube-target" data-target="tokens" type="button" w-tid="1011">Tokens</button><button class="cube-target" data-target="credits" type="button" w-tid="1013">Credits</button><button class="cube-target" data-target="ascendance" type="button" hidden w-tid="1015">ᛥ</button><button class="cube-target" data-target="alpha" type="button" hidden w-tid="1017">α</button><button class="cube-target" data-target="distance" type="button" hidden>Distance</button><button class="cube-target" data-target="skill" type="button" hidden>Skill</button><button class="cube-target" data-target="genTime" type="button" hidden>GenTime</button>
           </div>
           <p class="cube-effect" w-tid="1019">The Cube multiplies <strong id="cube-target-name" w-tid="1021">Points</strong> by ×<span id="cube-multiplier" w-tid="1023">1</span>.</p>
         </div>
