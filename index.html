@@ -338,6 +338,8 @@ input, textarea, select {
           <article class="upgrade asc-upgrade" id="upgrade-asc-8" w-tid="631"><div w-tid="633"><h3 w-tid="635">8A. All things doubled</h3><p w-tid="637">Doubles gains of all mainline currencies below ᛥ per level. Bonus currencies α and ⊠ are unaffected. Price increases ×10 per buy.</p><div class="effect" w-tid="639">×<span id="asc-all-currency-multiplier" w-tid="641">1</span> all previous currency gains · Level <span id="asc-all-currency-level" w-tid="643">0</span> / 50</div></div><button id="buy-asc-8" type="button" w-tid="645">1e12 ᛥ</button></article>
           <article class="upgrade asc-upgrade" id="upgrade-asc-9" w-tid="647"><div w-tid="649"><h3 w-tid="651">9A. Mainline exponent</h3><p w-tid="653">Raises all mainline currency gains below ᛥ to the power of 1.3 per level, compounding. Bonus currencies α and ⊠ are unaffected. Price increases ×1,000,000 per buy.</p><div class="effect" w-tid="655">Gain<sup w-tid="657"><span id="asc-mainline-power" w-tid="659">1</span></sup> · Level <span id="asc-mainline-power-level" w-tid="661">0</span> / 10</div></div><button id="buy-asc-9" type="button" w-tid="663">1e600 ᛥ</button></article>
           <article class="upgrade asc-upgrade" id="upgrade-asc-10"><div><h3>10A. Scary Mode</h3><p>Puts SCARY across your screen in a huge font. It is really annoying. Stays unlocked through resets; toggle it in Settings.</p></div><button id="buy-asc-10" type="button">1e666 ᛥ</button></article>
+          <article class="upgrade asc-upgrade locked" id="upgrade-asc-11"><div><h3>11A. Ascendant forge</h3><p>Requires 10A and 9A at max level. Multiplies Ascendance gains by 10 per level.</p><div class="effect">×<span id="ascendant-forge-multiplier">1</span> Ascendance gain · Level <span id="ascendant-forge-level">0</span> / 10</div></div><button id="buy-asc-11" type="button" disabled>1e1000 ᛥ</button></article>
+          <article class="upgrade asc-upgrade locked" id="upgrade-asc-12"><div><h3>12A. Heart of ascension</h3><p>Requires 11A at max level. Raises Ascendance gains to a higher power per level.</p><div class="effect">Ascendance gain<sup><span id="ascendance-core-power">1</span></sup> · Level <span id="ascendance-core-level">0</span> / 5</div></div><button id="buy-asc-12" type="button" disabled>1e2500 ᛥ</button></article>
         </div>
         <div id="token-upgrades" hidden w-tid="665">
           <article class="upgrade token-upgrade" id="upgrade-token-multiplier" w-tid="667">
@@ -364,6 +366,8 @@ input, textarea, select {
             <div w-tid="741"><h3 w-tid="743">6T. Frugal Factorial</h3><p w-tid="745">Requires 5T. Reduces 5T's cost by 1% per level.</p><div class="effect" w-tid="747">−1% per level · Level <span id="token-discount-level" w-tid="749">0</span> / 25</div></div>
             <button id="buy-token-discount" type="button" disabled w-tid="751">500M tokens</button>
           </article>
+          <article class="upgrade token-upgrade locked" id="upgrade-token-royalty"><div><h3>9T. Royal mint</h3><p>Requires 6T at max level. Multiplies Token prestige and passive rewards by 10 per level.</p><div class="effect">×<span id="token-royalty-multiplier">1</span> token gain · Level <span id="token-royalty-level">0</span> / 5</div></div><button id="buy-token-royalty" type="button" disabled>1e40 tokens</button></article>
+          <article class="upgrade token-upgrade locked" id="upgrade-token-singularity"><div><h3>10T. Token singularity</h3><p>Requires 9T at max level. Raises all Token rewards to a higher power per level.</p><div class="effect">Token gain<sup><span id="token-singularity-power">1</span></sup> · Level <span id="token-singularity-level">0</span> / 5</div></div><button id="buy-token-singularity" type="button" disabled>1e100 tokens</button></article>
           <article class="upgrade token-upgrade" id="upgrade-max-buy" hidden>
             <div><h3>7T. Max Buy</h3><p>Requires 4T. Unlocks a toggle that buys as many levels of an upgrade as you can afford.</p></div>
             <button id="buy-max-buy" type="button" disabled>25 tokens</button>
@@ -442,6 +446,8 @@ input, textarea, select {
             <div><h3>10C. The Icosahedron</h3><p>Requires 4C and 7C. Unlocks a twenty-sided die with good and bad effects.</p><div class="effect">Roll once every 5 minutes · persists through resets</div></div>
             <button id="buy-icosahedron-unlock" type="button" disabled>1e1000 C$</button>
           </article>
+          <article class="upgrade credit-upgrade locked" id="upgrade-credit-vault"><div><h3>11C. Infinite reserve</h3><p>Requires 10C. Multiplies Credit prestige rewards by 10 per level.</p><div class="effect">×<span id="credit-vault-multiplier">1</span> C$ reward · Level <span id="credit-vault-level">0</span> / 10</div></div><button id="buy-credit-vault" type="button" disabled>1e1500 C$</button></article>
+          <article class="upgrade credit-upgrade locked" id="upgrade-credit-core"><div><h3>12C. Vault singularity</h3><p>Requires 11C at max level. Raises Credit prestige rewards to a higher power per level.</p><div class="effect">C$ reward<sup><span id="credit-core-power">1</span></sup> · Level <span id="credit-core-level">0</span> / 5</div></div><button id="buy-credit-core" type="button" disabled>1e3000 C$</button></article>
 
         </div>
           <section id="icosahedron-panel" hidden>

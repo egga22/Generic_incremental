@@ -85,6 +85,9 @@ const minus = (a, b) => D(a).minus(b);
 const initialState = { balance: 0, runEarned: 0, lifetime: 0, printer: false, press: false, multiplierLevel: 0, incomeLevel: 0, powerLevel: 0, clickLevel: 0, logLevel: 0, exponentLevel: 0, exponentCapLevel: 0, capLevel: 0, tokens: 0, totalPrestiges: 0, tokenResetCount: 0, tokenMultiplierLevel: 0, discountLevel: 0, tokenBoostLevel: 0, expansionUnlocked: false, maxBuyUnlocked: false, maxBuyActive: false, tokenCreditLevel: 0, tokenDiscountLevel: 0, credits: 0, totalCreditPrestiges: 0, data: 0, totalDataPrestiges: 0, dataLore: Array(5).fill(false), gainZeroBought: false, gainZeroActive: false, priceOrigins: {}, creditEngine: false, creditExponentLevel: 0, heavyMint: false, cubeUnlocked: false, cubeLevel: 0, cubeClicks: 0, cubeTarget: 'points', freeRunUpgrades: false, passiveTokens: false, alphaUnlocked: false, alpha: 0, alphaGainPurchases: 0, alphaBoostLevel: 0, alphaCapLevel: 0, alphaNeutralBought: false, alphaGeneratorBought: false, alphaButtonNamesBought: false, alphaWobbleBought: false, alphaPowerOneBought: false, alphaBouncyBallBought: false, alphaTrianBought: false, fishingUnlocked: false, fishPoints: 0, fishGainLevel: 0, redFishLevel: 0, fishAlphaLevel: 0,
 fishTimingLevel: 0, fishGoldenLevel: 0, fishSchoolLevel: 0, garbageUnlocked: false, darkMatterUnlocked: false, darkMatter: 0, darkMatter1Bought: false, darkMatter2Bought: false, darkMatter2Level: 0, darkMatter3Bought: false, darkMatter4Bought: false, darkMatter5Bought: false, darkMatterCoinBoost: 1, darkMatterFlipTimer: 0, darkMatterFlipDuration: 1, pyramidUnlocked: false, activeChallenge: '', challengeEndsAt: 0, completedChallenges: [], creditChallengeBoost: false, automationsUnlocked: false, automationBought: Array(12).fill(false), automationActive: Array(12).fill(false), ascendance: 0, totalAscendances: 0, ascCurrencyBoost: false, ascCreditExponent: false, ascCubePowerLevel: 0, ascCubeAutoclicker: false, ascCubeAscendance: false, ascCubeAlpha: false, ascPointDiscountLevel: 0, ascTotalLevelBoost: false, ascAllCurrencyLevel: 0, ascMainlinePowerLevel: 0, scaryModeLevel: 0, scaryModeActive: true, spark: 0, sparkPrestiges: 0, sparkUpgrade1Level: 0, sparkUpgrade2Level: 0, sparkUpgrade3Level: 0, pointUpgrade16Bought: false, pointUpgrade17Bought: false, pointUpgrade18Bought: false, pointUpgrade19Bought: false, pointUpgrade20Bought: false, pointUpgrade21Bought: false, pointUpgrade22Level: 0, pointUpgrade23Level: 0, cyan13Bought: false, cyan14Level: 0, cyan15Bought: false, cyanSquareCounts: [0, 0, 0] };
 Object.assign(initialState, {
+  tokenRoyaltyLevel: 0, tokenSingularityLevel: 0,
+  creditVaultLevel: 0, creditCoreLevel: 0,
+  ascendantForgeLevel: 0, ascendanceCoreLevel: 0,
   darkMatter5Level: 0,
   alphaHatsBought: false, alphaRoundedButtonsBought: false,
   alphaButtonNamesActive: true, alphaWobbleActive: true,
@@ -1174,9 +1177,14 @@ const dataUpgradeInfo = [
   { cost: 40, currency: 'data', lore: 'The Pyramid was built as a test of repeatability. Its trials strip away accumulated credit, and each completed challenge leaves a permanent mark in the record.' }
 ];
 function challengeGainMultiplier() { return (state.creditChallengeBoost ? state.completedChallenges.length + 1 : 1) * (1 + state.completedCombos.length * .1); }
+function applyTokenGainUpgrades(amount) {
+  const gain = D(amount);
+  if (gain.lte(0)) return gain;
+  return gain.times(D(10).pow(state.tokenRoyaltyLevel)).pow(D(1.1).pow(state.tokenSingularityLevel));
+}
 function tokenIncomeRate() {
   if (!state.passiveTokens || state.tokenResetCount <= 0) return D(0);
-  return softenGain(applyCurrencyGain(state.balance.div(state.tokenResetCount * 1000).times(challengeGainMultiplier())), 'tokens');
+  return softenGain(applyTokenGainUpgrades(applyCurrencyGain(state.balance.div(state.tokenResetCount * 1000).times(challengeGainMultiplier()))), 'tokens');
 }
 function tokenReward() {
   let reward = state.balance.div(nextGoal()).floor();
@@ -1196,7 +1204,7 @@ function tokenReward() {
       ...tokenMultiplierUpgrades
     ]).times(challengeGainMultiplier())
     : reward.times(researchMultiplier).times(tokenMultiplier()).times(challengeGainMultiplier());
-  return softenGain(applyCurrencyGain(rewardMultiplier), 'tokens').times(kirbyBonus('mirror')).times(expeditionMultiplier(1));
+  return softenGain(applyTokenGainUpgrades(applyCurrencyGain(rewardMultiplier)), 'tokens').times(kirbyBonus('mirror')).times(expeditionMultiplier(1));
 }
 function cubeMultiplier(target) {
   const unlocked = state.cubeUnlocked && (target === 'distance' ? state.skillUpgradeLevels[37] > 0 : target === 'skill' ? state.skillUpgradeLevels[39] > 0 : target === 'genTime' ? state.skillUpgradeLevels[40] > 0 : target === 'ascendance' ? state.ascCubeAscendance : target === 'alpha' ? state.ascCubeAlpha : true);
@@ -1206,7 +1214,10 @@ function cubeClickPower() { return 2 ** state.ascCubePowerLevel; }
 function cubeClickGain() { return D(cubeClickPower()).times(applyCurrencyGain(1)); }
 function ascendanceGain(amount) {
   const exponent = D(1.2).pow(state.pointUpgrade22Level);
-  return state.gainZeroActive ? D(0) : softenGain(D(amount).pow(exponent).times(cubeMultiplier('ascendance')), 'ascendance');
+  if (state.gainZeroActive) return D(0);
+  let gain = D(amount).pow(exponent).times(cubeMultiplier('ascendance')).times(D(10).pow(state.ascendantForgeLevel));
+  if (gain.gt(0)) gain = gain.pow(D(1.05).pow(state.ascendanceCoreLevel));
+  return softenGain(gain, 'ascendance');
 }
 function addCubeClicks(amount) {
   state.cubeClicks = plus(state.cubeClicks, amount);
@@ -1216,7 +1227,7 @@ function addCubeClicks(amount) {
   }
 }
 function totalUpgradeLevels() {
-  const levels = [state.multiplierLevel,state.incomeLevel,state.powerLevel,state.clickLevel,state.logLevel,state.exponentLevel,state.exponentCapLevel,state.capLevel,state.tokenMultiplierLevel,state.discountLevel,state.tokenBoostLevel,state.tokenCreditLevel,state.tokenDiscountLevel,state.creditExponentLevel,state.sparkUpgrade1Level,state.sparkUpgrade2Level,state.sparkUpgrade3Level,state.alphaGainPurchases,state.alphaBoostLevel,state.alphaCapLevel,state.ascCubePowerLevel,state.ascPointDiscountLevel,state.cyan14Level,state.darkMatter2Level,state.darkMatter5Level];
+  const levels = [state.multiplierLevel,state.incomeLevel,state.powerLevel,state.clickLevel,state.logLevel,state.exponentLevel,state.exponentCapLevel,state.capLevel,state.tokenMultiplierLevel,state.discountLevel,state.tokenBoostLevel,state.tokenCreditLevel,state.tokenDiscountLevel,state.creditExponentLevel,state.tokenRoyaltyLevel,state.tokenSingularityLevel,state.creditVaultLevel,state.creditCoreLevel,state.ascendantForgeLevel,state.ascendanceCoreLevel,state.sparkUpgrade1Level,state.sparkUpgrade2Level,state.sparkUpgrade3Level,state.alphaGainPurchases,state.alphaBoostLevel,state.alphaCapLevel,state.ascCubePowerLevel,state.ascPointDiscountLevel,state.cyan14Level,state.darkMatter2Level,state.darkMatter5Level];
   const bought = [state.printer,state.press,state.expansionUnlocked,state.maxBuyUnlocked,state.creditEngine,state.heavyMint,state.cubeUnlocked,state.freeRunUpgrades,state.passiveTokens,state.alphaUnlocked,state.casinoUnlocked,state.alphaNeutralBought,state.alphaGeneratorBought,state.darkMatterUnlocked,state.darkMatter1Bought,state.darkMatter3Bought,state.darkMatter4Bought,state.pyramidUnlocked,state.creditChallengeBoost,state.automationsUnlocked,state.ascCurrencyBoost,state.ascCreditExponent,state.ascCubeAutoclicker,state.ascCubeAscendance,state.ascCubeAlpha,state.ascTotalLevelBoost,state.pointUpgrade16Bought,state.pointUpgrade17Bought,state.pointUpgrade18Bought,state.pointUpgrade19Bought,state.pointUpgrade20Bought,state.pointUpgrade21Bought,state.cyan13Bought,state.cyan15Bought];
   return levels.reduce((sum, level) => sum + (Number(level) || 0), state.automationBought.filter(Boolean).length + state.dataLore.filter(Boolean).length + bought.filter(Boolean).length + state.ascAllCurrencyLevel + state.ascMainlinePowerLevel);
 }
@@ -1242,6 +1253,12 @@ function capCost(level = state.capLevel) { return pointCost(D('5e8').times(D(1.5
 function ascPointDiscountCost(level = state.ascPointDiscountLevel) { return D('1e300').times(D(1.5).pow(level)); }
 function ascAllCurrencyCost(level = state.ascAllCurrencyLevel) { return D('1e12').times(D(10).pow(level)); }
 function ascMainlinePowerCost(level = state.ascMainlinePowerLevel) { return D('1e600').times(D(1e6).pow(level)); }
+function tokenRoyaltyCost(level = state.tokenRoyaltyLevel) { return D('1e40').times(D('1e10').pow(level)); }
+function tokenSingularityCost(level = state.tokenSingularityLevel) { return D('1e100').times(D('1e25').pow(level)); }
+function creditVaultCost(level = state.creditVaultLevel) { return D('1e1500').times(D('1e100').pow(level)); }
+function creditCoreCost(level = state.creditCoreLevel) { return D('1e3000').times(D('1e300').pow(level)); }
+function ascendantForgeCost(level = state.ascendantForgeLevel) { return D('1e1000').times(D('1e100').pow(level)); }
+function ascendanceCoreCost(level = state.ascendanceCoreLevel) { return D('1e2500').times(D('1e500').pow(level)); }
 function highPointUpgradeReady(index) {
   if (index === 16) return state.expansionUnlocked;
   if (index === 22) return state.pointUpgrade21Bought && state.expansionUnlocked && state.ascCurrencyBoost && state.epsilonUpgrade9Bought;
@@ -1275,6 +1292,7 @@ function buyCyanUpgrade(index) {
 function creditPrestigeReward() {
   let reward = state.tokens.div('1e33').floor().times(creditMultiplier());
   if (state.ascCreditExponent) reward = reward.pow(1.5);
+  reward = reward.times(D(10).pow(state.creditVaultLevel)).pow(D(1.1).pow(state.creditCoreLevel));
   return softenGain(reward, 'credits').times(expeditionMultiplier(1));
 }
 function dataReward(cost) {
@@ -1668,10 +1686,14 @@ const levelUpgrades = {
     discount: { key: 'discountLevel', max: upgradeLevelMax, cost: discountTokenCost, ready: () => state.tokenMultiplierLevel > 0, message: 'Bulk pricing level added' },
     'token-boost': { key: 'tokenBoostLevel', max: () => 10, cost: tokenBoostCost, ready: () => state.tokenMultiplierLevel > 0, message: 'Token foundry level added' },
     'credit-power': { key: 'tokenCreditLevel', max: () => 50, cost: creditPowerCost, ready: () => state.expansionUnlocked, message: 'Factorial Power increased' },
-    'token-discount': { key: 'tokenDiscountLevel', max: () => 25, cost: tokenDiscountCost, ready: () => state.tokenCreditLevel > 0, message: 'Factorial cost reduced' }
+    'token-discount': { key: 'tokenDiscountLevel', max: () => 25, cost: tokenDiscountCost, ready: () => state.tokenCreditLevel > 0, message: 'Factorial cost reduced' },
+    'token-royalty': { key: 'tokenRoyaltyLevel', max: () => 5, cost: tokenRoyaltyCost, ready: () => state.tokenDiscountLevel >= 25, message: 'Token royalty increased' },
+    'token-singularity': { key: 'tokenSingularityLevel', max: () => 5, cost: tokenSingularityCost, ready: () => state.tokenRoyaltyLevel >= 5, message: 'Token singularity intensified' }
   },
   credit: {
-    'credit-exponent': { key: 'creditExponentLevel', max: () => 3, cost: creditExponentCost, ready: () => state.creditEngine, message: 'Token exponent increased' }
+    'credit-exponent': { key: 'creditExponentLevel', max: () => 3, cost: creditExponentCost, ready: () => state.creditEngine, message: 'Token exponent increased' },
+    'credit-vault': { key: 'creditVaultLevel', max: () => 10, cost: creditVaultCost, ready: () => state.icosahedronUnlocked, message: 'Vault interest increased' },
+    'credit-core': { key: 'creditCoreLevel', max: () => 5, cost: creditCoreCost, ready: () => state.creditVaultLevel >= 10, message: 'Credit core power increased' }
   },
   spark: Object.fromEntries([1000, 100, 50].map((max, index) => {
     const number = index + 1;
@@ -1694,7 +1716,9 @@ const levelUpgrades = {
     'asc-3': { key: 'ascCubePowerLevel', max: () => 5, cost: () => D(10), ready: () => state.ascCurrencyBoost && state.cubeUnlocked, message: 'Cube click power doubled' },
     'asc-8': { key: 'ascAllCurrencyLevel', max: () => 50, cost: ascAllCurrencyCost, message: 'All previous currency gains doubled' },
     'asc-9': { key: 'ascMainlinePowerLevel', max: () => 10, cost: ascMainlinePowerCost, message: 'Mainline currency gains raised to a higher power' },
-    'asc-10': { key: 'scaryModeLevel', max: () => 1, cost: () => D('1e666'), message: 'SCARY' }
+    'asc-10': { key: 'scaryModeLevel', max: () => 1, cost: () => D('1e666'), message: 'SCARY' },
+    'asc-11': { key: 'ascendantForgeLevel', max: () => 10, cost: ascendantForgeCost, ready: () => state.scaryModeLevel > 0 && state.ascMainlinePowerLevel >= 10, message: 'Ascendant forge strengthened' },
+    'asc-12': { key: 'ascendanceCoreLevel', max: () => 5, cost: ascendanceCoreCost, ready: () => state.ascendantForgeLevel >= 10, message: 'Ascendance core empowered' }
   }
 };
 const upgradeCurrencies = { run: 'balance', token: 'tokens', credit: 'credits', spark: 'spark', ascendance: 'ascendance', alpha: 'fishPoints' };
@@ -2184,6 +2208,14 @@ function render() {
   document.querySelector('#token-credit-factor').textContent = state.tokenCreditLevel || 1;
   document.querySelector('#token-credit-level').textContent = state.tokenCreditLevel;
   document.querySelector('#token-discount-level').textContent = state.tokenDiscountLevel;
+  document.querySelector('#token-royalty-level').textContent = state.tokenRoyaltyLevel;
+  document.querySelector('#token-royalty-multiplier').textContent = fmt(D(10).pow(state.tokenRoyaltyLevel));
+  document.querySelector('#token-singularity-level').textContent = state.tokenSingularityLevel;
+  document.querySelector('#token-singularity-power').textContent = fmt(D(1.1).pow(state.tokenSingularityLevel));
+  document.querySelector('#credit-vault-level').textContent = state.creditVaultLevel;
+  document.querySelector('#credit-vault-multiplier').textContent = fmt(D(10).pow(state.creditVaultLevel));
+  document.querySelector('#credit-core-level').textContent = state.creditCoreLevel;
+  document.querySelector('#credit-core-power').textContent = fmt(D(1.1).pow(state.creditCoreLevel));
   document.querySelector('#challenge-gain-multiplier').textContent = challengeGainMultiplier();
   document.querySelector('#log-level').textContent = state.logLevel;
   document.querySelector('#exponent-level').textContent = state.exponentLevel;
@@ -2239,6 +2271,10 @@ function render() {
   document.querySelector('#asc-all-currency-multiplier').textContent = fmt(D(2).pow(state.ascAllCurrencyLevel));
   document.querySelector('#asc-mainline-power-level').textContent = state.ascMainlinePowerLevel;
   document.querySelector('#asc-mainline-power').textContent = fmt(D(1.3).pow(state.ascMainlinePowerLevel));
+  document.querySelector('#ascendant-forge-level').textContent = state.ascendantForgeLevel;
+  document.querySelector('#ascendant-forge-multiplier').textContent = fmt(D(10).pow(state.ascendantForgeLevel));
+  document.querySelector('#ascendance-core-level').textContent = state.ascendanceCoreLevel;
+  document.querySelector('#ascendance-core-power').textContent = fmt(D(1.05).pow(state.ascendanceCoreLevel));
   for (const [id, available, bought] of [
     ['4', state.ascCubePowerLevel > 0, state.ascCubeAutoclicker],
     ['5', state.ascCubePowerLevel > 0, state.ascCubeAscendance],
@@ -4101,6 +4137,9 @@ function isValidSave(snapshot) {
     if (key === 'sectionOctahedronTimer') return Number.isFinite(value) && value >= 0 && value < 5;
     if (key === 'pointUpgrade22Level') return Number.isInteger(value) && value >= 0 && value <= 2;
     if (key === 'pointUpgrade23Level') return Number.isInteger(value) && value >= 0 && value <= 30;
+    if (key === 'tokenRoyaltyLevel') return Number.isInteger(value) && value >= 0 && value <= 5;
+    if (key === 'tokenSingularityLevel' || key === 'creditCoreLevel' || key === 'ascendanceCoreLevel') return Number.isInteger(value) && value >= 0 && value <= 5;
+    if (key === 'creditVaultLevel' || key === 'ascendantForgeLevel') return Number.isInteger(value) && value >= 0 && value <= 10;
     if (key === 'ballPointGainBought') return typeof value === 'boolean';
     if (key === 'ballPointGainLevel') return Number.isInteger(value) && value >= 0 && value <= 10;
     if (key === 'ballCustomization') {

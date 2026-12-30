@@ -219,6 +219,60 @@ assert(a.isValidSave(scarySave)); assert.equal(scarySave.scaryModeLevel,1); asse
 doc.getElementById('scary-mode').click(); assert(!doc.getElementById('scary-overlay').hidden);
 console.log('Scary Mode passed: price, single purchase, overlay, toggle, resets, and saved state.');
 
+// The high-end Token, Credit, and Ascendance upgrades form gated, escalating chains.
+const chainStart={...s};
+s.maxBuyUnlocked=false; s.maxBuyActive=false; s.totalPrestiges=1; s.balance=a.D(5000); s.tokens=a.D('1e1000');
+s.tokenDiscountLevel=24; s.tokenRoyaltyLevel=0; s.tokenSingularityLevel=0; a.render(); doc.getElementById('token-tab').click();
+assert(doc.getElementById('upgrade-token-royalty').hidden, 'Royal mint requires maxed 6T');
+s.tokenDiscountLevel=25; a.render();
+assert(!doc.getElementById('upgrade-token-royalty').hidden);
+const tokenRewardBefore=a.tokenReward();
+doc.getElementById('buy-token-royalty').click();
+assert.equal(s.tokenRoyaltyLevel,1); assert(a.tokenReward().gt(tokenRewardBefore), 'Royal mint increases Token rewards');
+s.tokenRoyaltyLevel=4; a.render();
+assert(doc.getElementById('upgrade-token-singularity').hidden, 'Token singularity requires maxed 9T');
+s.tokenRoyaltyLevel=5; a.render();
+assert(!doc.getElementById('upgrade-token-singularity').hidden);
+const tokenPowerBefore=a.tokenReward();
+doc.getElementById('buy-token-singularity').click();
+assert.equal(s.tokenSingularityLevel,1); assert(a.tokenReward().gt(tokenPowerBefore), 'Token singularity raises Token rewards');
+
+s.icosahedronUnlocked=false; s.creditVaultLevel=0; s.creditCoreLevel=0; s.credits=a.D('1e6000'); s.tokens=a.D('1e1500'); a.render(); doc.getElementById('credit-tab').click();
+assert(doc.getElementById('upgrade-credit-vault').hidden, 'Infinite reserve requires 10C');
+s.icosahedronUnlocked=true; a.render();
+assert(!doc.getElementById('upgrade-credit-vault').hidden);
+const creditRewardBefore=a.creditPrestigeReward();
+doc.getElementById('buy-credit-vault').click();
+assert.equal(s.creditVaultLevel,1); assert(a.creditPrestigeReward().gt(creditRewardBefore), 'Infinite reserve increases Credit rewards');
+s.creditVaultLevel=9; a.render();
+assert(doc.getElementById('upgrade-credit-core').hidden, 'Vault singularity requires maxed 11C');
+s.creditVaultLevel=10; a.render();
+assert(!doc.getElementById('upgrade-credit-core').hidden);
+const creditPowerBefore=a.creditPrestigeReward();
+doc.getElementById('buy-credit-core').click();
+assert.equal(s.creditCoreLevel,1); assert(a.creditPrestigeReward().gt(creditPowerBefore), 'Vault singularity raises Credit rewards');
+
+s.scaryModeLevel=1; s.ascMainlinePowerLevel=9; s.ascendantForgeLevel=0; s.ascendanceCoreLevel=0; s.ascendance=a.D('1e6000'); a.render(); doc.getElementById('ascendance-tab').click();
+assert(doc.getElementById('upgrade-asc-11').hidden, 'Ascendant forge requires 9A at max level');
+s.ascMainlinePowerLevel=10; a.render();
+assert(!doc.getElementById('upgrade-asc-11').hidden);
+const ascendanceRewardBefore=a.ascendanceGain(100);
+doc.getElementById('buy-asc-11').click();
+assert.equal(s.ascendantForgeLevel,1); assert(a.ascendanceGain(100).gt(ascendanceRewardBefore), 'Ascendant forge increases Ascendance gains');
+s.ascendantForgeLevel=9; a.render();
+assert(doc.getElementById('upgrade-asc-12').hidden, 'Heart of ascension requires maxed 11A');
+s.ascendantForgeLevel=10; a.render();
+assert(!doc.getElementById('upgrade-asc-12').hidden);
+const ascendancePowerBefore=a.ascendanceGain(100);
+doc.getElementById('buy-asc-12').click();
+assert.equal(s.ascendanceCoreLevel,1); assert(a.ascendanceGain(100).gt(ascendancePowerBefore), 'Heart of ascension raises Ascendance gains');
+assert(a.isValidSave(JSON.parse(a.serializeState())), 'new upgrade levels save correctly');
+for (const [key,max] of [['tokenRoyaltyLevel',5],['tokenSingularityLevel',5],['creditVaultLevel',10],['creditCoreLevel',5],['ascendantForgeLevel',10],['ascendanceCoreLevel',5]]) {
+  assert(!a.isValidSave({balance:0,runEarned:0,[key]:max+1}), `${key} cannot exceed its upgrade cap in a save`);
+}
+Object.assign(s,chainStart); a.render();
+console.log('High-end upgrade chains passed: prerequisites, prices, reward effects, and persistence.');
+
 // Fortune unlock requires deliberate prestige routing, and remains retryable.
 s.fortuneUnlocked=false; s.fortuneClue=0; s.cubeUnlocked=true; s.activeChallenge='';
 s.balance=a.D('1e900'); s.totalCreditPrestiges=20; a.render();
