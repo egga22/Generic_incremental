@@ -973,6 +973,7 @@ const priorTab=vm.runInContext('activeTab',context);
 Object.assign(alphaSillyState,{
  alphaUnlocked:true,alphaGainPurchases:0,alphaBoostLevel:0,alpha:a.D(500),alphaTerms:null,
  alphaButtonNamesBought:false,alphaButtonNamesActive:true,alphaWobbleBought:false,alphaWobbleActive:true,alphaPowerOneBought:false,alphaBouncyBallBought:false,
+ alphaHatsBought:false,alphaHatsActive:true,alphaRoundedButtonsBought:false,alphaRoundedButtonsActive:true,
  pointUpgrade22Level:1,pointUpgrade23Level:0,sectionOctahedrons:Array(15).fill('upgrade-alpha-button-names')
 });
 vm.runInContext("activeTab='alpha'",context); a.render();
@@ -1015,8 +1016,20 @@ assert(alphaSillyState.alphaBouncyBallBought && !alphaBallElement.hidden);
 alphaSillyState.alpha=a.D(500); a.render();
 doc.getElementById('buy-alpha-hats').click();
 assert(alphaSillyState.alphaHatsBought && doc.body.classList.contains('alpha-hats'),'Hat economy adds hats to upgrade headings');
+doc.getElementById('toggle-alpha-hats').click();
+assert(!alphaSillyState.alphaHatsActive && !doc.body.classList.contains('alpha-hats'),'Hat economy can be disabled');
+assert.equal(doc.getElementById('toggle-alpha-hats').textContent,'Enable hats','the hats toggle stays clearly labeled');
+assert.equal(JSON.parse(a.serializeState()).alphaHatsActive,false,'hats toggle state persists');
+doc.getElementById('toggle-alpha-hats').click();
+assert(alphaSillyState.alphaHatsActive && doc.body.classList.contains('alpha-hats'),'Hat economy can be re-enabled');
 doc.getElementById('buy-alpha-rounded-buttons').click();
 assert(alphaSillyState.alphaRoundedButtonsBought && doc.body.classList.contains('alpha-rounded-buttons'),'Roundabout controls rounds buttons');
+doc.getElementById('toggle-alpha-rounded-buttons').click();
+assert(!alphaSillyState.alphaRoundedButtonsActive && !doc.body.classList.contains('alpha-rounded-buttons'),'Roundabout controls can be disabled');
+assert.equal(doc.getElementById('toggle-alpha-rounded-buttons').textContent,'Enable rounded buttons','the rounded-buttons toggle stays clearly labeled');
+assert.equal(JSON.parse(a.serializeState()).alphaRoundedButtonsActive,false,'rounded-buttons toggle state persists');
+doc.getElementById('toggle-alpha-rounded-buttons').click();
+assert(alphaSillyState.alphaRoundedButtonsActive && doc.body.classList.contains('alpha-rounded-buttons'),'Roundabout controls can be re-enabled');
 vm.runInContext("activeTab='run'",context); a.render();
 assert(alphaBallElement.hidden,'the bouncing ball is hidden outside the Alpha section');
 vm.runInContext("activeTab='alpha'; alphaBall.x=3; alphaBall.y=100; alphaBall.vx=210; alphaBall.vy=0; alphaBall.initialized=true",context);

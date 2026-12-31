@@ -90,6 +90,7 @@ Object.assign(initialState, {
   ascendantForgeLevel: 0, ascendanceCoreLevel: 0,
   darkMatter5Level: 0,
   alphaHatsBought: false, alphaRoundedButtonsBought: false,
+  alphaHatsActive: true, alphaRoundedButtonsActive: true,
   alphaButtonNamesActive: true, alphaWobbleActive: true,
   alphaMazeUnlocked: false, alphaMazeUpgrades: Array(12).fill(false),
   alphaMazeX: 1, alphaMazeY: 1, alphaMazeSeen: [],
@@ -172,6 +173,8 @@ state.pointUpgrade22Level = Number.isInteger(savedState.pointUpgrade22Level) ? M
 state.pointUpgrade23Level = Number.isInteger(savedState.pointUpgrade23Level) ? Math.max(0, Math.min(30, savedState.pointUpgrade23Level)) : 0;
 state.alphaButtonNamesBought = typeof savedState.alphaButtonNamesBought === 'boolean' ? savedState.alphaButtonNamesBought : false;
 state.alphaWobbleBought = typeof savedState.alphaWobbleBought === 'boolean' ? savedState.alphaWobbleBought : false;
+state.alphaHatsActive = typeof savedState.alphaHatsActive === 'boolean' ? savedState.alphaHatsActive : true;
+state.alphaRoundedButtonsActive = typeof savedState.alphaRoundedButtonsActive === 'boolean' ? savedState.alphaRoundedButtonsActive : true;
 state.alphaPowerOneBought = typeof savedState.alphaPowerOneBought === 'boolean' ? savedState.alphaPowerOneBought : false;
 state.alphaBouncyBallBought = typeof savedState.alphaBouncyBallBought === 'boolean' ? savedState.alphaBouncyBallBought : false;
 state.alphaTrianBought = typeof savedState.alphaTrianBought === 'boolean' ? savedState.alphaTrianBought : false;
@@ -686,8 +689,8 @@ function restoreSillyButtonLabels() {
 }
 function applyAlphaButtonNames() {
   document.body.classList.toggle('alpha-wobble', state.alphaWobbleBought && state.alphaWobbleActive);
-  document.body.classList.toggle('alpha-hats', state.alphaHatsBought);
-  document.body.classList.toggle('alpha-rounded-buttons', state.alphaRoundedButtonsBought);
+  document.body.classList.toggle('alpha-hats', state.alphaHatsBought && state.alphaHatsActive);
+  document.body.classList.toggle('alpha-rounded-buttons', state.alphaRoundedButtonsBought && state.alphaRoundedButtonsActive);
   if (!state.alphaButtonNamesBought || !state.alphaButtonNamesActive) return;
   const names = ['Bonk', 'Boop', 'Why', 'Poke', 'Clicky', 'Absolutely not'];
   const cycle = Math.floor(Date.now() / 5000);
@@ -2536,6 +2539,12 @@ function render() {
   const alphaWobbleToggle = document.querySelector('#toggle-alpha-wobble');
   alphaWobbleToggle.hidden = !state.alphaWobbleBought;
   alphaWobbleToggle.textContent = state.alphaWobbleActive ? 'Disable wobble' : 'Enable wobble';
+  const alphaHatsToggle = document.querySelector('#toggle-alpha-hats');
+  alphaHatsToggle.hidden = !state.alphaHatsBought;
+  alphaHatsToggle.textContent = state.alphaHatsActive ? 'Disable hats' : 'Enable hats';
+  const alphaRoundedButtonsToggle = document.querySelector('#toggle-alpha-rounded-buttons');
+  alphaRoundedButtonsToggle.hidden = !state.alphaRoundedButtonsBought;
+  alphaRoundedButtonsToggle.textContent = state.alphaRoundedButtonsActive ? 'Disable rounded buttons' : 'Enable rounded buttons';
   updateAlphaBouncyBall(0);
   document.querySelector('#buy-alpha-joke').textContent = `${fmt(state.alpha.times(1.5).ceil().max(1))} α`;
   const alphaGenerator = document.querySelector('#buy-alpha-generator');
@@ -2911,6 +2920,8 @@ for (const upgrade of ALPHA_SILLY_UPGRADES) {
     state[upgrade.key] = true;
     if (upgrade.key === 'alphaButtonNamesBought') state.alphaButtonNamesActive = true;
     if (upgrade.key === 'alphaWobbleBought') state.alphaWobbleActive = true;
+    if (upgrade.key === 'alphaHatsBought') state.alphaHatsActive = true;
+    if (upgrade.key === 'alphaRoundedButtonsBought') state.alphaRoundedButtonsActive = true;
     if (upgrade.key === 'alphaBouncyBallBought') alphaBall.initialized = false;
     toast(`Alpha upgrade bought · ${upgrade.id}`);
     render(); save();
@@ -2959,6 +2970,18 @@ document.querySelector('#toggle-alpha-wobble').addEventListener('click', () => {
   if (!state.alphaWobbleBought) return;
   state.alphaWobbleActive = !state.alphaWobbleActive;
   toast(state.alphaWobbleActive ? 'Upgrade wobble enabled' : 'Upgrade wobble disabled');
+  render(); save();
+});
+document.querySelector('#toggle-alpha-hats').addEventListener('click', () => {
+  if (!state.alphaHatsBought) return;
+  state.alphaHatsActive = !state.alphaHatsActive;
+  toast(state.alphaHatsActive ? 'Hats enabled' : 'Hats disabled');
+  render(); save();
+});
+document.querySelector('#toggle-alpha-rounded-buttons').addEventListener('click', () => {
+  if (!state.alphaRoundedButtonsBought) return;
+  state.alphaRoundedButtonsActive = !state.alphaRoundedButtonsActive;
+  toast(state.alphaRoundedButtonsActive ? 'Rounded buttons enabled' : 'Rounded buttons disabled');
   render(); save();
 });
 document.querySelector('#buy-fishing').addEventListener('click', () => {
